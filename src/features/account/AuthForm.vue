@@ -41,9 +41,9 @@ async function reset() {
 
 <template>
   <section>
-    <h1>Fais voter tes potes</h1>
+    <h1>La fête, sans la prise de tête</h1>
     <p class="lead">
-      Propose tes choix, partage un lien, et le préféré de tous l'emporte.
+      Le lieu, les invités, le budget, le repas : tout au même endroit, et les invités votent pour trancher.
       Seul l'organisateur a besoin d'un compte. Tu es invité ? Ouvre le lien qu'on t'a envoyé.
     </p>
 

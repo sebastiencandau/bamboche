@@ -25,7 +25,7 @@ h2 { font-size: 26px; }
 p { margin: 0 0 16px; }
 a { color: inherit; text-underline-offset: 4px; }
 
-button, input, textarea { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 
 :focus-visible { outline: 3px solid $ink; outline-offset: 3px; }

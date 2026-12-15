@@ -19,6 +19,7 @@ defineProps<{ total: number; lit: number; label?: string }>();
 <style scoped lang="scss">
 .bunting {
   display: flex;
+  justify-content: space-between;
   gap: clamp(1px, 0.6%, 6px);
   margin-bottom: clamp(14px, 3.5svh, 28px);
   border-top: 3px solid $ink;

@@ -82,15 +82,17 @@ function createId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => alphabet[byte % 32]).join('');
 }
 
-export async function createPoll(owner: string, draft: PollDraft) {
+/** `attachTo` : chemin où noter l'identifiant du vote, pour le rattacher à une fête. */
+export async function createPoll(owner: string, draft: PollDraft, attachTo?: string) {
   const id = createId();
-  await set(ref(accountDb, `polls/${id}`), {
+  const poll = {
     ...draft,
     owner,
     duels: pairsOf(draft.choices.length).length,
     open: true,
     createdAt: serverTimestamp(),
-  });
+  };
+  await update(ref(accountDb), { [`polls/${id}`]: poll, ...(attachTo && { [attachTo]: id }) });
   return id;
 }
 

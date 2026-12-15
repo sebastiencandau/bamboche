@@ -11,13 +11,14 @@ openSession();
   <header class="header">
     <RouterLink to="/" class="brand">Bamboche</RouterLink>
     <nav v-if="account" class="nav">
-      <RouterLink :to="{ name: 'my-polls' }">Mes votes</RouterLink>
+      <RouterLink :to="{ name: 'my-parties' }">Fêtes</RouterLink>
+      <RouterLink :to="{ name: 'my-polls' }">Votes</RouterLink>
       <button class="btn-link" @click="signOut">Déconnexion</button>
     </nav>
   </header>
 
   <main class="main">
-    <RouterView v-if="status === 'ready'" :key="$route.path" />
+    <RouterView v-if="status === 'ready'" :key="String($route.params.id ?? $route.path)" />
     <StateMessage v-else-if="status === 'failed'" title="Panne de sono">
       Connexion impossible. Recharge la page pour réessayer.
     </StateMessage>

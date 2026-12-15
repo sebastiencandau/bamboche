@@ -7,12 +7,12 @@ import type { PollDraft } from '../poll.service';
 const MAX_CHOICES = 10;
 const MAX_VOTERS = 100;
 
-defineProps<{ busy: boolean; error: string }>();
+const props = defineProps<{ busy: boolean; error: string; initial?: PollDraft }>();
 const emit = defineEmits<{ create: [draft: PollDraft] }>();
 
-const question = ref('');
-const choicesText = ref('');
-const votersText = ref('');
+const question = ref(props.initial?.question ?? '');
+const choicesText = ref(props.initial?.choices.join('\n') ?? '');
+const votersText = ref(props.initial?.voters.join('\n') ?? '');
 
 const lines = (text: string) => [...new Set(text.split('\n').map(line => line.trim()).filter(Boolean))];
 const choices = computed(() => lines(choicesText.value));

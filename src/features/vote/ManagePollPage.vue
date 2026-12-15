@@ -28,6 +28,9 @@ function destroy() {
 
 <template>
   <AccountGate v-slot="{ account }">
+    <RouterLink v-if="$route.query.fete" :to="{ name: 'party', params: { id: String($route.query.fete) } }" class="back">
+      <span aria-hidden="true">←</span> Retour à la fête
+    </RouterLink>
     <template v-if="poll && poll.owner === account.uid">
       <h1>{{ poll.question }}</h1>
 
@@ -61,6 +64,8 @@ function destroy() {
 </template>
 
 <style scoped lang="scss">
+.back { display: block; padding: 10px 0; font-weight: 600; }
+
 .turnout {
   margin-top: 20px;
 

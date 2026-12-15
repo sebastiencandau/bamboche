@@ -1,0 +1,21 @@
+// Couleurs
+$sun: #ffc933;
+$ink: #2b1245;
+$tomato: #dd3226;
+$tomato-dark: #b3200f;
+$blue: #2346d6;
+$pink: #ffb3d1;
+$paper: #fffdf8;
+
+// Typographie
+$font-display: 'Shrikhand', 'Georgia', serif;
+$font-body: 'Figtree Variable', system-ui, sans-serif;
+
+// Mise en page
+$page-width: 820px;
+$gutter: 20px;
+$radius: 18px;
+
+@mixin phone {
+  @media (max-width: 560px) { @content; }
+}

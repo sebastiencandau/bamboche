@@ -17,8 +17,8 @@ export type Taken = Record<number, true>;
 
 type Unsubscribe = () => void;
 
-const watch = <T>(path: string, read: (value: any) => T, next: (value: T) => void): Unsubscribe =>
-  onValue(ref(db, path), snapshot => next(read(snapshot.val())), fail);
+const watch = <T>(path: string, read: (value: any) => T, next: (value: T) => void, lost = fail): Unsubscribe =>
+  onValue(ref(db, path), snapshot => next(read(snapshot.val())), lost);
 
 export const watchPoll = (next: (poll: Poll | null) => void) =>
   watch('poll', value => (value ? { ...value, voters: value.voters ?? [] } : null), next);
@@ -27,13 +27,24 @@ export const watchTaken = (pollId: string, next: (taken: Taken) => void) =>
   watch(`voted/${pollId}`, value => value ?? {}, next);
 
 /** Lisible seulement après avoir voté, ou une fois le vote clos. */
-export const watchBallots = (pollId: string, next: (ballots: string[]) => void) =>
-  watch(`votes/${pollId}`, value => Object.values(value ?? {}), next);
+export function watchBallots(pollId: string, next: (ballots: string[]) => void) {
+  let received = false;
+  return watch<string[]>(
+    `votes/${pollId}`,
+    value => Object.values(value ?? {}),
+    ballots => { received = true; next(ballots); },
+    // Lancer un nouveau vote efface celui-ci et coupe la lecture : ce n'est pas une panne.
+    error => { if (!received) fail(error); },
+  );
+}
 
 export const hasVoted = async (pollId: string) =>
   (await get(ref(db, `votes/${pollId}/${uid()}`))).exists();
 
-/** Écriture atomique : le nom est consommé en même temps que le bulletin est déposé. */
+/**
+ * Écriture atomique : le nom est consommé en même temps que le bulletin est déposé.
+ * Sans réseau, Firebase ne rejette pas : la promesse attend le retour de la connexion.
+ */
 export const castBallot = (pollId: string, voter: number, ballot: string) =>
   update(ref(db), {
     [`votes/${pollId}/${uid()}`]: ballot,

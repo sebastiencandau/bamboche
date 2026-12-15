@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import BuntingBar from '@/shared/BuntingBar.vue';
 import { type Answer, pairsOf } from '../condorcet';
+import { type Duel, loadDraft, saveDraft } from '../draft';
 import type { Poll } from '../poll.service';
 
-const props = defineProps<{ poll: Poll; voter: string; sending: boolean; error: string }>();
+const DOUBLE_TAP_MS = 350;
+
+const props = defineProps<{ poll: Poll; voter: number; sending: boolean; error: string }>();
 const emit = defineEmits<{ submit: [ballot: string]; leave: [] }>();
+
+const name = computed(() => props.poll.voters[props.voter]);
 
 function shuffle<T>(items: T[]): T[] {
   for (let i = items.length - 1; i > 0; i--) {
@@ -16,27 +21,39 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 // Ordre des duels et côté de chaque choix tirés au sort, pour ne favoriser personne.
-// `slot` garde la position du duel dans le bulletin.
-const duels = shuffle(
-  pairsOf(props.poll.choices.length).map(([first, second], slot) => ({
+const draw = (): Duel[] =>
+  shuffle(pairsOf(props.poll.choices.length).map(([first, second], slot) => ({
     slot,
-    sides: shuffle<{ answer: Answer; choice: number }>([
+    sides: shuffle<Duel['sides'][number]>([
       { answer: '1', choice: first },
       { answer: '2', choice: second },
     ]),
-  })),
-);
+  })));
 
-const answers: Answer[] = [];
-const step = ref(0);
+const draft = loadDraft(props.poll.id);
+const duels = draft?.duels ?? draw();
+const answers: Answer[] = draft?.answers ?? [];
+const step = ref(draft?.step ?? 0);
 const duel = computed(() => duels[step.value]);
 
-function play(answer: Answer) {
-  answers[duel.value!.slot] = answer;
-  step.value++;
+let shownAt = 0;
+watch(step, value => {
+  shownAt = performance.now();
+  saveDraft({ pollId: props.poll.id, voter: props.voter, duels, answers, step: value });
+}, { immediate: true });
+
+/** Ignore le second appui d'un double appui, qui tomberait sur l'écran suivant. */
+function tap(action: () => void) {
+  if (performance.now() - shownAt >= DOUBLE_TAP_MS) action();
 }
 
-const back = () => (step.value ? step.value-- : emit('leave'));
+const play = (answer: Answer) => tap(() => {
+  answers[duel.value!.slot] = answer;
+  step.value++;
+});
+
+const back = () => tap(() => (step.value ? step.value-- : emit('leave')));
+const submit = () => tap(() => emit('submit', answers.join('')));
 </script>
 
 <template>
@@ -45,7 +62,7 @@ const back = () => (step.value ? step.value-- : emit('leave'));
     <h1>{{ poll.question }}</h1>
 
     <template v-if="duel">
-      <p class="lead">{{ voter }}, duel {{ step + 1 }} sur {{ duels.length }} : lequel préfères-tu ?</p>
+      <p class="lead">{{ name }}, duel {{ step + 1 }} sur {{ duels.length }} : lequel préfères-tu ?</p>
       <div :key="step" class="ring">
         <button v-for="side in duel.sides" :key="side.choice" class="side" @click="play(side.answer)">
           {{ poll.choices[side.choice] }}
@@ -53,12 +70,12 @@ const back = () => (step.value ? step.value-- : emit('leave'));
         <span class="versus" aria-hidden="true">ou</span>
       </div>
     </template>
-    <p v-else class="lead">{{ voter }}, tous tes duels sont joués. On dépose ton bulletin ?</p>
+    <p v-else class="lead">{{ name }}, tous tes duels sont joués. On dépose ton bulletin ?</p>
 
     <div class="actions">
       <button class="btn-link" :disabled="sending" @click="back">{{ step ? 'Duel précédent' : 'Changer de nom' }}</button>
       <button v-if="duel" class="btn-link" @click="play('0')">Sans avis</button>
-      <button v-else class="btn" :disabled="sending" @click="emit('submit', answers.join(''))">Envoyer mon vote</button>
+      <button v-else class="btn" :disabled="sending" @click="submit">Envoyer mon vote</button>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </section>

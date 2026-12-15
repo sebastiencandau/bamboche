@@ -5,13 +5,13 @@ import { accountError, resetPassword, signIn, signUp } from './account';
 
 const MIN_PASSWORD = 8;
 
-const creating = ref(true);
+const creating = ref(false);
 const email = ref('');
 const password = ref('');
 const info = ref('');
 const { busy, message, run } = useAction();
 
-const label = computed(() => (creating.value ? 'Créer mon compte' : 'Me connecter'));
+const label = computed(() => (creating.value ? 'Créer mon compte' : 'Se connecter'));
 
 function toggle() {
   creating.value = !creating.value;
@@ -48,7 +48,7 @@ async function reset() {
     </p>
 
     <form class="card" @submit.prevent="submit">
-      <h2>{{ creating ? 'Nouveau compte' : 'Content de te revoir' }}</h2>
+      <h2>{{ creating ? 'Inscription' : 'Connexion' }}</h2>
       <label class="field">
         E-mail
         <input v-model="email" type="email" autocomplete="email" required />
@@ -63,16 +63,32 @@ async function reset() {
           required
         />
       </label>
-      <button class="btn" :disabled="busy">{{ label }}</button>
+      <div class="submit">
+        <button class="btn" :disabled="busy">{{ label }}</button>
+        <button v-if="!creating" type="button" class="btn-link" :disabled="busy" @click="reset">Mot de passe oublié ?</button>
+      </div>
       <p v-if="message" class="error" role="alert">{{ message }}</p>
       <p v-if="info" class="info" role="status">{{ info }}</p>
 
-      <div class="actions">
-        <button type="button" class="btn-link" @click="toggle">
-          {{ creating ? 'Me connecter ou mot de passe oublié' : 'Créer un compte' }}
-        </button>
-        <button v-if="!creating" type="button" class="btn-link" :disabled="busy" @click="reset">Mot de passe oublié</button>
-      </div>
+      <p class="switch">
+        {{ creating ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}
+        <button type="button" class="btn-link" @click="toggle">{{ creating ? 'Connecte-toi' : 'Inscris-toi' }}</button>
+      </p>
     </form>
   </section>
 </template>
+
+<style scoped lang="scss">
+.submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.switch {
+  margin: 20px 0 0;
+  padding-top: 12px;
+  border-top: 2px solid rgba($ink, 0.12);
+}
+</style>

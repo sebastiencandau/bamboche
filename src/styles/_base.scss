@@ -1,0 +1,35 @@
+@use 'tokens' as *;
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: $sun;
+  color: $ink;
+  font: 500 17px/1.5 $font-body;
+}
+
+h1, h2 {
+  margin: 0 0 12px;
+  font-family: $font-display;
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h1 { font-size: clamp(32px, 7.5vw, 56px); }
+h2 { font-size: 26px; }
+
+p { margin: 0 0 16px; }
+a { color: inherit; text-underline-offset: 4px; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible { outline: 3px solid $ink; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

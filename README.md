@@ -25,7 +25,7 @@ Ajouter un module : créer `features/<module>/` avec son `routes.ts`, puis l'ajo
 
 ## Firebase
 
-- Authentication : activer **Anonyme** (participants) et **Adresse e-mail/Mot de passe** (organisateurs).
+- Authentication : activer **Anonyme** (participants) et **Adresse e-mail/Mot de passe** (organisateurs, e-mail à confirmer avant de créer un vote).
 - Realtime Database > Règles : coller `database.rules.json` à chaque modification.
 
 Les deux identités coexistent dans le navigateur (`core/firebase.ts`) : un organisateur vote lui aussi anonymement.

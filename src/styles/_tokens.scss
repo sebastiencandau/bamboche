@@ -16,6 +16,24 @@ $page-width: 820px;
 $gutter: 20px;
 $radius: 18px;
 
+// Réservé à la souris : sur écran tactile, :hover reste collé après un appui.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover { @content; }
+  }
+}
+
+// Le mot passe à la ligne avec un tiret plutôt que d'être coupé net.
+@mixin long-words {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+// Téléphone en paysage
+@mixin short {
+  @media (max-height: 480px) { @content; }
+}
+
 @mixin phone {
   @media (max-width: 560px) { @content; }
 }

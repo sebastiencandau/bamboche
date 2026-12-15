@@ -85,9 +85,5 @@ async function submit(ballot: string) {
     </template>
   </template>
 
-  <p class="admin-link"><RouterLink to="/vote/admin">Admin</RouterLink></p>
+  <RouterLink to="/vote/admin" class="page-link">Admin</RouterLink>
 </template>
-
-<style scoped lang="scss">
-.admin-link { margin: 64px 0 0; font-size: 15px; }
-</style>

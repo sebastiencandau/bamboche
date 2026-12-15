@@ -47,10 +47,10 @@ defineEmits<{ pick: [index: number] }>();
     radial-gradient(circle at 50% 15px, $sun 6px, transparent 6.5px),
     linear-gradient($tomato 30px, $paper 30px);
   font: 400 23px/1.15 $font-display;
-  overflow-wrap: anywhere;
+  @include long-words;
   transition: transform 0.18s;
 
-  &:hover { transform: rotate(-3deg) scale(1.04); }
+  @include hover { transform: rotate(-3deg) scale(1.04); }
 }
 
 li:nth-child(3n + 2) .badge { background-image: radial-gradient(circle at 50% 15px, $sun 6px, transparent 6.5px), linear-gradient($blue 30px, $paper 30px); }

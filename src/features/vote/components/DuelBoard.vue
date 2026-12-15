@@ -65,6 +65,16 @@ const back = () => (step.value ? step.value-- : emit('leave'));
 </template>
 
 <style scoped lang="scss">
+// Les deux affiches doivent tenir à l'écran sans défiler : titre plus discret qu'ailleurs.
+h1 {
+  margin-bottom: 6px;
+  font-size: clamp(23px, min(6vw, 6svh), 44px);
+}
+
+.lead { margin-bottom: clamp(10px, 2.5svh, 24px); font-size: 17px; }
+
+.actions { margin-top: 10px; }
+
 .ring {
   position: relative;
   display: grid;
@@ -75,28 +85,28 @@ const back = () => (step.value ? step.value-- : emit('leave'));
 }
 
 .side {
-  min-height: 280px;
-  padding: 28px 40px;
+  min-height: clamp(130px, 40svh, 280px);
+  padding: 16px 40px;
   border: 0;
   border-radius: $radius;
   color: $paper;
   font: 400 clamp(26px, 5vw, 40px)/1.12 $font-display;
-  overflow-wrap: anywhere;
+  @include long-words;
   transition: transform 0.18s;
 
   &:nth-child(1) {
     background: $tomato;
     animation: from-left 0.28s ease-out;
-    &:hover { transform: rotate(-1.5deg) scale(1.02); }
+    @include hover { transform: rotate(-1.5deg) scale(1.02); }
   }
 
   &:nth-child(2) {
     background: $blue;
     animation: from-right 0.28s ease-out;
-    &:hover { transform: rotate(1.5deg) scale(1.02); }
+    @include hover { transform: rotate(1.5deg) scale(1.02); }
   }
 
-  @include phone { min-height: 170px; }
+  @include phone { min-height: clamp(100px, 23svh, 190px); }
 }
 
 // Pastille en étoile entre les deux affiches

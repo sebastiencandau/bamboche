@@ -33,7 +33,7 @@ defineProps<{ choices: string[]; tally: Tally }>();
 </template>
 
 <style scoped lang="scss">
-summary { padding: 8px 0; font-weight: 700; cursor: pointer; }
+summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
 
 .scroll { overflow-x: auto; padding: 8px; }
 

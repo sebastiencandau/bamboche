@@ -20,13 +20,13 @@ defineProps<{ total: number; lit: number; label?: string }>();
 .bunting {
   display: flex;
   gap: clamp(1px, 0.6%, 6px);
-  margin-bottom: 28px;
+  margin-bottom: clamp(14px, 3.5svh, 28px);
   border-top: 3px solid $ink;
 
   i {
     flex: 1;
     max-width: 72px;
-    height: clamp(16px, 5vw, 34px);
+    height: clamp(14px, min(5vw, 4.5svh), 34px);
     background: rgba($ink, 0.14);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
     transform-origin: top;

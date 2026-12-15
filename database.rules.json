@@ -5,7 +5,7 @@
       ".indexOn": "owner",
       "$pollId": {
         ".read": "auth != null",
-        ".write": "auth != null && auth.provider !== 'anonymous' && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && !newData.exists()))",
+        ".write": "auth != null && auth.provider !== 'anonymous' && ((!data.exists() && auth.token.email_verified === true && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && !newData.exists()))",
         ".validate": "$pollId.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['owner', 'question', 'duels', 'open', 'createdAt']) && newData.child('choices/1').exists() && newData.child('voters/0').exists()",
         "owner": {
           ".validate": "newData.val() === auth.uid"

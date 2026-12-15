@@ -21,7 +21,11 @@ function toggle() {
 function submit() {
   info.value = '';
   const action = creating.value ? signUp : signIn;
-  run(() => action(email.value.trim(), password.value), accountError);
+  run(() => action(email.value.trim(), password.value), error => {
+    // Passe sur la connexion, où se trouve aussi « Mot de passe oublié ».
+    if ((error as { code?: string }).code === 'auth/email-already-in-use') creating.value = false;
+    return accountError(error);
+  });
 }
 
 async function reset() {
@@ -65,14 +69,10 @@ async function reset() {
 
       <div class="actions">
         <button type="button" class="btn-link" @click="toggle">
-          {{ creating ? "J'ai déjà un compte" : 'Créer un compte' }}
+          {{ creating ? 'Me connecter ou mot de passe oublié' : 'Créer un compte' }}
         </button>
         <button v-if="!creating" type="button" class="btn-link" :disabled="busy" @click="reset">Mot de passe oublié</button>
       </div>
     </form>
   </section>
 </template>
-
-<style scoped lang="scss">
-.info { margin: 16px 0 0; font-weight: 600; }
-</style>

@@ -7,6 +7,7 @@ export const router = createRouter({
   routes: [
     ...voteRoutes,
     // Le vote est le seul module pour l'instant, il sert donc d'accueil.
-    { path: '/:pathMatch(.*)*', redirect: '/vote' },
+    { path: '/:pathMatch(.*)*', redirect: { name: 'my-polls' } },
   ],
+  scrollBehavior: () => ({ top: 0 }),
 });

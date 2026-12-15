@@ -13,10 +13,11 @@ npm run build   # types + build dans dist/
 
 ```
 src/
-  core/       Firebase, session (identité anonyme, droit admin)
+  core/       Firebase, session anonyme des participants
   shared/     composants réutilisables entre modules
   styles/     tokens, base, boutons et formulaires
   features/   un dossier par module, avec ses propres routes
+    account/  compte organisateur (e-mail et mot de passe)
     vote/     condorcet.ts (calcul pur), poll.service.ts (Firebase), pages et composants
 ```
 
@@ -24,8 +25,17 @@ Ajouter un module : créer `features/<module>/` avec son `routes.ts`, puis l'ajo
 
 ## Firebase
 
-`database.rules.json` est à coller dans Realtime Database > Règles à chaque modification.
-Le code admin vit uniquement dans la base, sous la clé `adminCode`.
+- Authentication : activer **Anonyme** (participants) et **Adresse e-mail/Mot de passe** (organisateurs).
+- Realtime Database > Règles : coller `database.rules.json` à chaque modification.
+
+Les deux identités coexistent dans le navigateur (`core/firebase.ts`) : un organisateur vote lui aussi anonymement.
+
+```
+polls/$id          le vote, avec son propriétaire
+voted/$id/$index   noms déjà utilisés (public)
+votes/$id/$uid     bulletins (lisibles après avoir voté, ou à la clôture)
+claims/$id/$uid    lien entre un navigateur et un nom (illisible)
+```
 
 ## Déploiement
 

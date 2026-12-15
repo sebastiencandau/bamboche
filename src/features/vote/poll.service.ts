@@ -1,15 +1,22 @@
-import { get, onValue, push, ref, set, update } from 'firebase/database';
+import {
+  equalTo, get, onValue, orderByChild, query, ref, serverTimestamp, set, update,
+} from 'firebase/database';
+import { accountDb, guestDb } from '@/core/firebase';
 import { fail, uid } from '@/core/session';
-import { db } from '@/core/firebase';
 import { pairsOf } from './condorcet';
 
-export interface Poll {
-  id: string;
+export interface PollDraft {
   question: string;
   choices: string[];
   voters: string[];
+}
+
+export interface Poll extends PollDraft {
+  id: string;
+  owner: string; // uid du compte organisateur
   duels: number; // utilisé par les règles Firebase pour valider la taille d'un bulletin
   open: boolean;
+  createdAt: number;
 }
 
 /** Votants ayant déjà voté, par index dans `poll.voters`. */
@@ -17,11 +24,13 @@ export type Taken = Record<number, true>;
 
 type Unsubscribe = () => void;
 
-const watch = <T>(path: string, read: (value: any) => T, next: (value: T) => void, lost = fail): Unsubscribe =>
-  onValue(ref(db, path), snapshot => next(read(snapshot.val())), lost);
+// ── Participants : identité anonyme ──────────────────────────────────────────
 
-export const watchPoll = (next: (poll: Poll | null) => void) =>
-  watch('poll', value => (value ? { ...value, voters: value.voters ?? [] } : null), next);
+const watch = <T>(path: string, read: (value: any) => T, next: (value: T) => void, lost = fail): Unsubscribe =>
+  onValue(ref(guestDb, path), snapshot => next(read(snapshot.val())), lost);
+
+export const watchPoll = (id: string, next: (poll: Poll | null) => void) =>
+  watch(`polls/${id}`, value => value && { ...value, id }, next);
 
 export const watchTaken = (pollId: string, next: (taken: Taken) => void) =>
   watch(`voted/${pollId}`, value => value ?? {}, next);
@@ -33,37 +42,65 @@ export function watchBallots(pollId: string, next: (ballots: string[]) => void) 
     `votes/${pollId}`,
     value => Object.values(value ?? {}),
     ballots => { received = true; next(ballots); },
-    // Lancer un nouveau vote efface celui-ci et coupe la lecture : ce n'est pas une panne.
+    // Supprimer un vote coupe la lecture de ses bulletins : ce n'est pas une panne.
     error => { if (!received) fail(error); },
   );
 }
 
 export const hasVoted = async (pollId: string) =>
-  (await get(ref(db, `votes/${pollId}/${uid()}`))).exists();
+  (await get(ref(guestDb, `votes/${pollId}/${uid()}`))).exists();
 
 /**
  * Écriture atomique : le nom est consommé en même temps que le bulletin est déposé.
  * Sans réseau, Firebase ne rejette pas : la promesse attend le retour de la connexion.
  */
 export const castBallot = (pollId: string, voter: number, ballot: string) =>
-  update(ref(db), {
+  update(ref(guestDb), {
     [`votes/${pollId}/${uid()}`]: ballot,
     [`claims/${pollId}/${uid()}`]: String(voter),
     [`voted/${pollId}/${voter}`]: true,
   });
 
-/** Lance un vote et efface le précédent. */
-export function launchPoll(draft: Pick<Poll, 'question' | 'choices' | 'voters'>, previous: Poll | null) {
-  const poll: Poll = {
-    ...draft,
-    id: push(ref(db, 'poll')).key!,
-    duels: pairsOf(draft.choices.length).length,
-    open: true,
-  };
-  const cleanup = previous
-    ? { [`votes/${previous.id}`]: null, [`voted/${previous.id}`]: null, [`claims/${previous.id}`]: null }
-    : {};
-  return update(ref(db), { poll, ...cleanup });
+// ── Organisateur : compte ────────────────────────────────────────────────────
+
+/** Votes de l'organisateur, du plus récent au plus ancien. */
+export const watchMyPolls = (owner: string, next: (polls: Poll[]) => void, lost: (error: Error) => void): Unsubscribe =>
+  onValue(
+    query(ref(accountDb, 'polls'), orderByChild('owner'), equalTo(owner)),
+    snapshot => {
+      const polls: Record<string, Omit<Poll, 'id'>> = snapshot.val() ?? {};
+      next(Object.entries(polls)
+        .map(([id, poll]) => ({ ...poll, id }))
+        .sort((a, b) => b.createdAt - a.createdAt));
+    },
+    lost,
+  );
+
+/** Identifiant du lien : court, sans caractères ambigus, et impossible à deviner (60 bits). */
+function createId() {
+  const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => alphabet[byte % 32]).join('');
 }
 
-export const closePoll = () => set(ref(db, 'poll/open'), false);
+export async function createPoll(owner: string, draft: PollDraft) {
+  const id = createId();
+  await set(ref(accountDb, `polls/${id}`), {
+    ...draft,
+    owner,
+    duels: pairsOf(draft.choices.length).length,
+    open: true,
+    createdAt: serverTimestamp(),
+  });
+  return id;
+}
+
+export const closePoll = (id: string) => set(ref(accountDb, `polls/${id}/open`), false);
+
+/** Efface le vote et tous ses bulletins. */
+export const deletePoll = (id: string) =>
+  update(ref(accountDb), {
+    [`polls/${id}`]: null,
+    [`votes/${id}`]: null,
+    [`voted/${id}`]: null,
+    [`claims/${id}`]: null,
+  });

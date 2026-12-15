@@ -39,7 +39,7 @@ const duel = computed(() => duels[step.value]);
 let shownAt = 0;
 watch(step, value => {
   shownAt = performance.now();
-  saveDraft({ pollId: props.poll.id, voter: props.voter, duels, answers, step: value });
+  saveDraft(props.poll.id, { voter: props.voter, duels, answers, step: value });
 }, { immediate: true });
 
 /** Ignore le second appui d'un double appui, qui tomberait sur l'écran suivant. */

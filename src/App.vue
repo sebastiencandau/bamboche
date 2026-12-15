@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { openSession, useSession } from '@/core/session';
+import { account, signOut } from '@/features/account/account';
 import StateMessage from '@/shared/StateMessage.vue';
 
 const { status } = useSession();
@@ -9,10 +10,14 @@ openSession();
 <template>
   <header class="header">
     <RouterLink to="/" class="brand">Bamboche</RouterLink>
+    <nav v-if="account" class="nav">
+      <RouterLink :to="{ name: 'my-polls' }">Mes votes</RouterLink>
+      <button class="btn-link" @click="signOut">Déconnexion</button>
+    </nav>
   </header>
 
   <main class="main">
-    <RouterView v-if="status === 'ready'" />
+    <RouterView v-if="status === 'ready'" :key="$route.path" />
     <StateMessage v-else-if="status === 'failed'" title="Panne de sono">
       Connexion impossible. Recharge la page pour réessayer.
     </StateMessage>
@@ -22,6 +27,11 @@ openSession();
 
 <style scoped lang="scss">
 .header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
   width: min(100%, $page-width);
   margin: 0 auto;
   padding: 11px $gutter 0;
@@ -33,6 +43,15 @@ openSession();
   font: 400 26px/1 $font-display;
   color: $tomato-dark;
   text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 16px;
+
+  a { padding: 10px 0; font-weight: 600; }
 }
 
 .main {

@@ -1,17 +1,13 @@
-import { computed, onScopeDispose, shallowRef, watch } from 'vue';
+import { computed, onScopeDispose, shallowRef } from 'vue';
 import { type Poll, type Taken, watchPoll, watchTaken } from './poll.service';
 
-/** Vote en cours et noms restants, en temps réel. `undefined` = pas encore chargé. */
-export function usePoll() {
+/** Un vote et ses noms restants, en temps réel. `undefined` = pas encore chargé, `null` = introuvable. */
+export function usePoll(id: string) {
   const poll = shallowRef<Poll | null>();
   const taken = shallowRef<Taken>();
 
-  onScopeDispose(watchPoll(value => (poll.value = value)));
-
-  watch(() => poll.value?.id, (id, _, onCleanup) => {
-    taken.value = undefined;
-    if (id) onCleanup(watchTaken(id, value => (taken.value = value)));
-  }, { immediate: true }); // Firebase peut répondre aussitôt depuis son cache
+  onScopeDispose(watchPoll(id, value => (poll.value = value)));
+  onScopeDispose(watchTaken(id, value => (taken.value = value)));
 
   const remaining = computed(() =>
     (poll.value?.voters ?? []).map((name, index) => ({ name, index })).filter(v => !taken.value?.[v.index]));

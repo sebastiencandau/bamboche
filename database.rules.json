@@ -1,44 +1,71 @@
 {
   "rules": {
-    "poll": {
-      ".read": "auth != null",
-      ".write": "auth != null && root.child('admins/' + auth.uid).exists()"
+    "polls": {
+      ".read": "auth != null && auth.provider !== 'anonymous' && query.orderByChild === 'owner' && query.equalTo === auth.uid",
+      ".indexOn": "owner",
+      "$pollId": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.provider !== 'anonymous' && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && !newData.exists()))",
+        ".validate": "$pollId.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['owner', 'question', 'duels', 'open', 'createdAt']) && newData.child('choices/1').exists() && newData.child('voters/0').exists()",
+        "owner": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "question": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "choices": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          }
+        },
+        "voters": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          }
+        },
+        "duels": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 45"
+        },
+        "open": {
+          ".write": "auth != null && auth.provider !== 'anonymous' && root.child('polls/' + $pollId + '/owner').val() === auth.uid && newData.val() === false",
+          ".validate": "newData.isBoolean()"
+        },
+        "createdAt": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
     },
     "voted": {
       "$pollId": {
         ".read": "auth != null",
-        ".write": "auth != null && root.child('admins/' + auth.uid).exists() && !newData.exists()",
+        ".write": "auth != null && root.child('polls/' + $pollId + '/owner').val() === auth.uid && !newData.exists()",
         "$voter": {
-          ".write": "auth != null && !data.exists() && root.child('poll/id').val() === $pollId && root.child('poll/open').val() === true && newData.parent().parent().parent().child('claims/' + $pollId + '/' + auth.uid).val() === $voter",
+          ".write": "auth != null && !data.exists() && root.child('polls/' + $pollId + '/open').val() === true && newData.parent().parent().parent().child('claims/' + $pollId + '/' + auth.uid).val() === $voter",
           ".validate": "newData.val() === true"
         }
       }
     },
     "claims": {
       "$pollId": {
-        ".write": "auth != null && root.child('admins/' + auth.uid).exists() && !newData.exists()",
+        ".write": "auth != null && root.child('polls/' + $pollId + '/owner').val() === auth.uid && !newData.exists()",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('poll/id').val() === $pollId && root.child('poll/open').val() === true",
-          ".validate": "newData.isString() && newData.val().matches(/^[0-9]+$/) && root.child('poll/voters/' + newData.val()).exists() && !root.child('voted/' + $pollId + '/' + newData.val()).exists() && newData.parent().parent().parent().child('voted/' + $pollId + '/' + newData.val()).val() === true && newData.parent().parent().parent().child('votes/' + $pollId + '/' + $uid).exists()"
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('polls/' + $pollId + '/open').val() === true",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]+$/) && root.child('polls/' + $pollId + '/voters/' + newData.val()).exists() && !root.child('voted/' + $pollId + '/' + newData.val()).exists() && newData.parent().parent().parent().child('voted/' + $pollId + '/' + newData.val()).val() === true && newData.parent().parent().parent().child('votes/' + $pollId + '/' + $uid).exists()"
         }
       }
     },
     "votes": {
       "$pollId": {
-        ".read": "auth != null && (data.child(auth.uid).exists() || (root.child('poll/id').val() === $pollId && root.child('poll/open').val() === false))",
-        ".write": "auth != null && root.child('admins/' + auth.uid).exists() && !newData.exists()",
+        ".read": "auth != null && (data.child(auth.uid).exists() || root.child('polls/' + $pollId + '/open').val() === false)",
+        ".write": "auth != null && root.child('polls/' + $pollId + '/owner').val() === auth.uid && !newData.exists()",
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('poll/id').val() === $pollId && root.child('poll/open').val() === true && newData.parent().parent().parent().child('claims/' + $pollId + '/' + auth.uid).exists()",
-          ".validate": "newData.isString() && newData.val().matches(/^[012]+$/) && newData.val().length === root.child('poll/duels').val()"
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('polls/' + $pollId + '/open').val() === true && newData.parent().parent().parent().child('claims/' + $pollId + '/' + auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[012]+$/) && newData.val().length === root.child('polls/' + $pollId + '/duels').val()"
         }
-      }
-    },
-    "admins": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.isString() && root.child('adminCode').isString() && newData.val() === root.child('adminCode').val()"
       }
     }
   }

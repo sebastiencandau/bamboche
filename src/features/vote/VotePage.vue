@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { fail } from '@/core/session';
+import { account } from '@/features/account/account';
 import StateMessage from '@/shared/StateMessage.vue';
 import DuelBoard from './components/DuelBoard.vue';
 import ResultsBoard from './components/ResultsBoard.vue';
@@ -11,7 +12,9 @@ import { usePoll } from './usePoll';
 
 const SLOW_MS = 5000;
 
-const { poll, taken, remaining } = usePoll();
+const props = defineProps<{ id: string }>();
+
+const { poll, taken, remaining } = usePoll(props.id);
 
 const voted = ref<boolean>(); // undefined = pas encore vérifié
 const voter = ref<number>();
@@ -19,25 +22,16 @@ const ballots = shallowRef<string[]>();
 const sending = ref(false);
 const notice = ref('');
 
-watch(() => poll.value?.id, async id => {
-  voted.value = voter.value = undefined;
-  notice.value = '';
-  if (!id) return;
-  try {
-    const result = await hasVoted(id);
-    if (poll.value?.id !== id) return;
-    voted.value = result;
-    if (!result) voter.value = loadDraft(id)?.voter;
-  } catch (error) {
-    fail(error);
-  }
-}, { immediate: true });
+hasVoted(props.id).then(result => {
+  voted.value = result;
+  if (!result) voter.value = loadDraft(props.id)?.voter;
+}, fail);
 
-const resultsOf = computed(() => (poll.value && (voted.value || !poll.value.open) ? poll.value.id : undefined));
+const showResults = computed(() => !!poll.value && (!!voted.value || !poll.value.open));
 
-watch(resultsOf, (id, _, onCleanup) => {
+watch(showResults, (show, _, onCleanup) => {
   ballots.value = undefined;
-  if (id) onCleanup(watchBallots(id, value => (ballots.value = value)));
+  if (show) onCleanup(watchBallots(props.id, value => (ballots.value = value)));
 }, { immediate: true });
 
 function pick(index?: number) {
@@ -46,21 +40,19 @@ function pick(index?: number) {
 }
 
 function leave() {
-  clearDraft(); // la personne suivante ne doit pas hériter de ces réponses
+  clearDraft(props.id); // la personne suivante ne doit pas hériter de ces réponses
   pick();
 }
 
 async function submit(ballot: string) {
-  const { id } = poll.value!;
   sending.value = true;
   notice.value = '';
   const slow = setTimeout(() => {
     notice.value = 'Le réseau ne répond pas. Garde cette page ouverte : ton vote partira dès son retour.';
   }, SLOW_MS);
   try {
-    await castBallot(id, voter.value!, ballot);
-    clearDraft();
-    if (poll.value?.id !== id) return;
+    await castBallot(props.id, voter.value!, ballot);
+    clearDraft(props.id);
     notice.value = '';
     voted.value = true;
   } catch (error) {
@@ -74,20 +66,19 @@ async function submit(ballot: string) {
 
 /** Firebase refuse sans dire pourquoi : on retrouve la raison. */
 async function explainRefusal() {
-  const { id, voters } = poll.value!;
   const index = voter.value;
-  const already = await hasVoted(id).catch(() => false);
-  if (poll.value?.id !== id || index === undefined) return;
+  const already = await hasVoted(props.id).catch(() => false);
+  if (!poll.value || index === undefined) return; // vote supprimé entre-temps
 
   if (already) {
-    clearDraft();
+    clearDraft(props.id);
     voted.value = true;
     notice.value = 'Tu avais déjà voté depuis ce navigateur.';
   } else if (!poll.value.open) {
     notice.value = "Le vote a été clos avant l'arrivée de ton bulletin.";
   } else if (taken.value?.[index]) {
     pick(); // le brouillon reste : pas besoin de refaire les duels sous un autre nom
-    notice.value = `Quelqu'un a voté au nom de ${voters[index]}. Tes réponses sont gardées.`;
+    notice.value = `Quelqu'un a voté au nom de ${poll.value.voters[index]}. Tes réponses sont gardées.`;
   } else {
     notice.value = 'Vote refusé. Recharge la page et réessaie.';
   }
@@ -102,18 +93,18 @@ watch([taken, voter], () => {
 
 <template>
   <StateMessage v-if="poll === null" title="La piste est vide">
-    Aucun vote en cours. Reviens quand l'admin en aura lancé un.
+    Ce vote n'existe pas ou a été supprimé. Vérifie le lien avec la personne qui te l'a envoyé.
   </StateMessage>
 
   <template v-else-if="poll">
-    <template v-if="resultsOf && ballots">
+    <template v-if="showResults && ballots">
       <p v-if="notice" class="card" role="alert">{{ notice }}</p>
       <ResultsBoard :poll="poll" :ballots="ballots" />
     </template>
     <template v-else-if="voted === false && taken">
       <DuelBoard
         v-if="voter !== undefined"
-        :key="`${poll.id}-${voter}`"
+        :key="voter"
         :poll="poll"
         :voter="voter"
         :sending="sending"
@@ -125,5 +116,7 @@ watch([taken, voter], () => {
     </template>
   </template>
 
-  <RouterLink to="/vote/admin" class="page-link">Admin</RouterLink>
+  <RouterLink v-if="poll && poll.owner === account?.uid" :to="{ name: 'manage-poll', params: { id } }" class="page-link">
+    Gérer ce vote
+  </RouterLink>
 </template>

@@ -1,0 +1,45 @@
+{
+  "rules": {
+    "poll": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins/' + auth.uid).exists()"
+    },
+    "voted": {
+      "$pollId": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).exists() && !newData.exists()",
+        "$voter": {
+          ".write": "auth != null && !data.exists() && root.child('poll/id').val() === $pollId && root.child('poll/open').val() === true && newData.parent().parent().parent().child('claims/' + $pollId + '/' + auth.uid).val() === $voter",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "claims": {
+      "$pollId": {
+        ".write": "auth != null && root.child('admins/' + auth.uid).exists() && !newData.exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('poll/id').val() === $pollId && root.child('poll/open').val() === true",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]+$/) && root.child('poll/voters/' + newData.val()).exists() && !root.child('voted/' + $pollId + '/' + newData.val()).exists() && newData.parent().parent().parent().child('voted/' + $pollId + '/' + newData.val()).val() === true && newData.parent().parent().parent().child('votes/' + $pollId + '/' + $uid).exists()"
+        }
+      }
+    },
+    "votes": {
+      "$pollId": {
+        ".read": "auth != null && (data.child(auth.uid).exists() || (root.child('poll/id').val() === $pollId && root.child('poll/open').val() === false))",
+        ".write": "auth != null && root.child('admins/' + auth.uid).exists() && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('poll/id').val() === $pollId && root.child('poll/open').val() === true && newData.parent().parent().parent().child('claims/' + $pollId + '/' + auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[012]+$/) && newData.val().length === root.child('poll/duels').val()"
+        }
+      }
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && root.child('adminCode').isString() && newData.val() === root.child('adminCode').val()"
+      }
+    }
+  }
+}

@@ -24,10 +24,12 @@ openSession();
 .header {
   width: min(100%, $page-width);
   margin: 0 auto;
-  padding: 20px $gutter 0;
+  padding: 11px $gutter 0;
 }
 
 .brand {
+  display: inline-block;
+  padding: 9px 0;
   font: 400 26px/1 $font-display;
   color: $tomato-dark;
   text-decoration: none;
@@ -36,6 +38,8 @@ openSession();
 .main {
   width: min(100%, $page-width);
   margin: 0 auto;
-  padding: clamp(28px, 6vw, 56px) $gutter 80px;
+  padding: clamp(19px, 6vw, 47px) $gutter 64px;
+
+  @include short { padding-top: 8px; }
 }
 </style>

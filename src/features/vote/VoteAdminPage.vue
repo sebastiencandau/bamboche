@@ -48,10 +48,9 @@ function close() {
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </AdminGate>
 
-  <p class="back"><RouterLink to="/vote">Retour au vote</RouterLink></p>
+  <RouterLink to="/vote" class="page-link">Retour au vote</RouterLink>
 </template>
 
 <style scoped lang="scss">
 .current { margin-bottom: 20px; background: $pink; }
-.back { margin: 40px 0 0; }
 </style>

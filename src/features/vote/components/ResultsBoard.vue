@@ -93,8 +93,8 @@ watch(finished, done => {
   .name {
     display: block;
     padding: 0 4px 10px;
-    font: 400 clamp(18px, 4.4vw, 30px)/1.12 $font-display;
-    overflow-wrap: anywhere;
+    font: 400 clamp(16px, 4.4vw, 30px)/1.12 $font-display;
+    @include long-words;
   }
 }
 
@@ -131,7 +131,7 @@ watch(finished, done => {
   &:only-child { border-radius: $radius; }
   & + li { border-top: 2px solid $sun; }
 
-  .name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .name { flex: 1; min-width: 0; font-weight: 700; @include long-words; }
 }
 
 .rank-move { transition: transform 0.5s; }

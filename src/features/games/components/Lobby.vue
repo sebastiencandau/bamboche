@@ -9,7 +9,7 @@ import HostLobby from './HostLobby.vue';
 
 const props = defineProps<{ table: Table; players: Player[]; me: string; hosting: boolean }>();
 
-const NAME_KEY = 'bamboche.name';
+const NAME_KEY = 'bambol.name';
 function remembered() {
   try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; }
 }

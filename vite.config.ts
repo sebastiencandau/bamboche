@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: './', // chemins relatifs : marche sous /bamboche/ comme ailleurs
+  base: './', // chemins relatifs : marche sous /bambol/ comme ailleurs
   plugins: [vue()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   css: {

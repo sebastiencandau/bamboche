@@ -14,7 +14,7 @@ export interface Draft {
   step: number;
 }
 
-const key = (pollId: string) => `bamboche.vote.draft.${pollId}`;
+const key = (pollId: string) => `bambol.vote.draft.${pollId}`;
 
 // Le stockage peut être refusé (navigation privée, réglages) : on joue alors sans brouillon.
 export function loadDraft(pollId: string): Draft | undefined {

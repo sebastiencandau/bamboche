@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, currentCard, deal, type Game, type Mode, type Moves, stakes, valueOf, viewOf } from './pyramid';
+import { valueOf } from '../cards';
+import type { Moves } from '../common';
+import { advance, currentCard, deal, type Game, type Mode, stakes, viewOf } from './pyramid';
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `j${i}`, name: `Joueur ${i}` }));
 

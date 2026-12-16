@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Player } from './pyramid';
+import type { Player } from '../common';
 
 /** Badges à toucher pour viser ou accuser. */
-defineProps<{ players: Player[]; selected: string[]; detail?: string }>();
+defineProps<{ players: Player[]; selected: string[]; detail?: string | ((id: string) => string) }>();
 defineEmits<{ pick: [id: string] }>();
 </script>
 
@@ -11,7 +11,7 @@ defineEmits<{ pick: [id: string] }>();
     <li v-for="player in players" :key="player.id">
       <button :aria-pressed="selected.includes(player.id)" @click="$emit('pick', player.id)">
         {{ player.name }}
-        <small v-if="detail">{{ detail }}</small>
+        <small v-if="detail">{{ typeof detail === 'function' ? detail(player.id) : detail }}</small>
       </button>
     </li>
   </ul>

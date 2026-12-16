@@ -2,9 +2,10 @@
 import { computed, onMounted, ref } from 'vue';
 import { buzz } from '@/shared/buzz';
 import { useTapGuard } from '@/shared/useTapGuard';
-import GameScreen from '../GameScreen.vue';
-import PlayerBadges from '../PlayerBadges.vue';
-import { aiming, groupStatus, listOf, nameIn, penalty, scoreOf, takeIt, turnedCard } from '../wording';
+import GameScreen from '../../components/GameScreen.vue';
+import PlayerBadges from '../../components/PlayerBadges.vue';
+import { listOf, nameIn, penalty, scoreOf, takeIt } from '../../wording';
+import { aiming, groupStatus, turnedCard } from '../wording';
 import type { PhaseEmits, PhaseProps } from './props';
 
 const props = defineProps<PhaseProps>();

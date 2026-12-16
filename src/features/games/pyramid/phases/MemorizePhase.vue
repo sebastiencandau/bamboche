@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useTapGuard } from '@/shared/useTapGuard';
-import CountDown from '../CountDown.vue';
-import GameScreen from '../GameScreen.vue';
-import PlayingCard from '../PlayingCard.vue';
+import CountDown from '../../components/CountDown.vue';
+import GameScreen from '../../components/GameScreen.vue';
+import PlayingCard from '../../components/PlayingCard.vue';
 import type { PhaseEmits, PhaseProps } from './props';
 
 defineProps<PhaseProps>();

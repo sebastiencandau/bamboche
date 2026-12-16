@@ -2,13 +2,14 @@
 import { computed, onMounted, ref } from 'vue';
 import { buzz } from '@/shared/buzz';
 import { useTapGuard } from '@/shared/useTapGuard';
-import CountDown from '../CountDown.vue';
-import GameScreen from '../GameScreen.vue';
-import PlayerBadges from '../PlayerBadges.vue';
-import PlayingCard from '../PlayingCard.vue';
+import CountDown from '../../components/CountDown.vue';
+import GameScreen from '../../components/GameScreen.vue';
+import PlayerBadges from '../../components/PlayerBadges.vue';
+import PlayingCard from '../../components/PlayingCard.vue';
 import PyramidCards from '../PyramidCards.vue';
-import { valueOf } from '../pyramid';
-import { cardStatus, oneOf, penalty, scoreOf, turnedCard } from '../wording';
+import { valueOf } from '../../cards';
+import { penalty, scoreOf } from '../../wording';
+import { cardStatus, oneOf, turnedCard } from '../wording';
 import type { PhaseEmits, PhaseProps } from './props';
 
 const props = defineProps<PhaseProps>();

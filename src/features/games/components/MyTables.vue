@@ -3,7 +3,8 @@ import { onScopeDispose, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 import TicketList from '@/shared/TicketList.vue';
 import { useAction } from '@/shared/useAction';
-import { createTable, type Table, watchMyTables } from '../game.service';
+import { GAMES } from '../catalog';
+import { createTable, type Kind, type Table, watchMyTables } from '../game.service';
 
 const props = defineProps<{ owner: string }>();
 
@@ -25,30 +26,43 @@ const day = (time: number) => new Date(time).toLocaleString('fr', { weekday: 'lo
 
 const tickets = (list: Table[]) => list.map(table => ({
   id: table.id,
-  title: 'La Pyramide',
+  title: GAMES[table.kind].title,
   detail: `${!table.view ? 'Prête à jouer' : table.view.phase === 'final' ? 'Terminée' : 'En cours'}, ouverte ${day(table.createdAt)}`,
   to: { name: 'table', params: { id: table.id } },
   past: table.view?.phase === 'final',
 }));
 
-const create = () => run(async () => {
-  const id = await createTable(props.owner, { mode: 'slow', unit: 'sip', rows: 3 });
+const create = (kind: Kind) => run(async () => {
+  const id = await createTable(props.owner, kind, GAMES[kind].defaults);
   await router.push({ name: 'table', params: { id } });
 }, 'Création impossible. Réessaie.');
 </script>
 
 <template>
   <h1>Jeux</h1>
-  <section class="card game">
-    <h2>La Pyramide</h2>
-    <p>Quatre cartes à retenir, des gorgées à distribuer, et le droit de mentir. Chacun joue sur son téléphone, de 2 à 30 joueurs.</p>
-    <button class="btn" :disabled="busy" @click="create">Ouvrir une table</button>
-    <p v-if="message" class="error" role="alert">{{ message }}</p>
-  </section>
+  <div class="games">
+    <section v-for="(game, kind) in GAMES" :key="kind" class="card" :class="kind">
+      <h2>{{ game.title }}</h2>
+      <p>{{ game.pitch }}</p>
+      <p>De {{ game.players.min }} à {{ game.players.max }} joueurs, chacun sur son téléphone.</p>
+      <button class="btn light" :disabled="busy" @click="create(kind)">Ouvrir une table</button>
+    </section>
+  </div>
+  <p v-if="message" class="error" role="alert">{{ message }}</p>
   <p v-if="failed" class="error" role="alert">Impossible de charger tes tables. Recharge la page.</p>
   <TicketList v-else-if="tables" :tickets="tickets(tables)" />
 </template>
 
 <style scoped lang="scss">
-.game { margin-top: 20px; background: $pink; }
+.games {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+
+  @include phone { grid-template-columns: 1fr; }
+}
+
+.pyramid { background: $tomato; color: $paper; }
+.purple { background: $purple; color: $paper; }
 </style>

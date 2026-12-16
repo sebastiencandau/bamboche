@@ -1,12 +1,12 @@
 import { onScopeDispose, shallowRef, watch } from 'vue';
 import { useAction } from '@/shared/useAction';
+import type { BaseGame, GameRules, Moves, Player } from './common';
 import { now, publish, resetTable, watchGame, watchMoves } from './game.service';
-import { advance, deal, type Game, type Moves, type Player, type Settings } from './pyramid/pyramid';
 
 const MARGIN_MS = 650; // juste après le délai laissé aux derniers coups
 
 /** Fait tourner la partie depuis le téléphone de l'hôte : reçoit les coups, applique les règles, publie. */
-export function useHost(id: string) {
+export function useHost<Game extends BaseGame, Settings>(id: string, rules: GameRules<Game, Settings>) {
   const game = shallowRef<Game | null>();
   const moves = shallowRef<Moves>({});
   const { message, run } = useAction();
@@ -20,15 +20,15 @@ export function useHost(id: string) {
   function step(force = false) {
     clearTimeout(timer);
     if (!game.value) return;
-    const next = advance(game.value, moves.value, now(), force);
+    const next = rules.advance(game.value, moves.value, now(), force);
     if (next !== game.value) {
-      run(() => publish(id, next), 'La partie ne répond plus. Recharge la page.');
+      run(() => publish(id, next, rules), 'La partie ne répond plus. Recharge la page.');
     } else if (next.endsAt) {
       timer = setTimeout(step, Math.max(50, next.endsAt - now() + MARGIN_MS));
     }
   }
 
-  onScopeDispose(watchGame(id, value => (game.value = value), lost));
+  onScopeDispose(watchGame<Game>(id, value => (game.value = value), lost));
   onScopeDispose(() => clearTimeout(timer));
 
   // Un coup ne vaut que pour l'écran où il a été joué : on repart de zéro à chaque étape.
@@ -47,8 +47,11 @@ export function useHost(id: string) {
   return {
     message,
     start: (settings: Settings, players: Player[]) =>
-      run(() => publish(id, deal(settings, players, now())), 'Impossible de lancer la partie. Réessaie.'),
+      run(() => publish(id, rules.deal(settings, players, now()), rules), 'Impossible de lancer la partie. Réessaie.'),
     force: () => step(true),
+    end: () => {
+      if (game.value && rules.end) run(() => publish(id, rules.end!(game.value!), rules), 'Impossible de terminer. Réessaie.');
+    },
     reset: () => run(() => resetTable(id), 'Impossible de relancer. Réessaie.'),
   };
 }

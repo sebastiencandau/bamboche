@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PlayingCard from './PlayingCard.vue';
+import PlayingCard from '../components/PlayingCard.vue';
 import type { View } from './pyramid';
 
 /** La pyramide entière, sommet en haut. `pending` laisse de dos la carte en train d'être retournée. */

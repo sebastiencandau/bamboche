@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { buzz } from '@/shared/buzz';
-import GameScreen from '../GameScreen.vue';
-import { cardStatus, scoreOf } from '../wording';
+import GameScreen from '../../components/GameScreen.vue';
+import { scoreOf } from '../../wording';
+import { cardStatus } from '../wording';
 import type { PhaseProps } from './props';
 
 defineProps<PhaseProps>();

@@ -4,8 +4,10 @@
  * Le téléphone de l'hôte garde la partie complète (`Game`), reçoit les coups des joueurs et
  * appelle `advance`. Les autres ne reçoivent que `viewOf` : ce qui est visible sur la table.
  */
+import { newDeck, valueOf } from '../cards';
+import type { GameRules, Moves, Player, Unit } from '../common';
+
 export type Mode = 'slow' | 'fast';
-export type Unit = 'sip' | 'point';
 export type Rows = 3 | 5;
 
 export interface Settings {
@@ -14,17 +16,8 @@ export interface Settings {
   rows: Rows;
 }
 
-export interface Player {
-  id: string;
-  name: string;
-}
-
 export type Phase =
   | 'memorize' | 'choose' | 'bim' | 'answer' | 'accepted' | 'show' | 'verdict' | 'recap' | 'recite' | 'final';
-
-/** Une carte est un nombre : sa valeur (0 = as, 12 = roi) et sa couleur (0 à 3) s'en déduisent. */
-export const valueOf = (card: number) => card % 13;
-export const suitOf = (card: number) => Math.floor(card / 13) % 4;
 
 export const HAND = 4;
 export const MIN_PLAYERS = 2;
@@ -43,7 +36,7 @@ export interface Hit {
 }
 
 export interface Game {
-  step: number; // change à chaque écran : un coup ne vaut que pour l'écran où il a été joué
+  step: number;
   phase: Phase;
   settings: Settings;
   players: Player[];
@@ -63,9 +56,6 @@ export interface Game {
   errors: Tally;
 }
 
-/** Coups reçus pour l'écran en cours, par joueur. */
-export type Moves = Record<string, string>;
-
 const zeros = (players: Player[]): Tally => Object.fromEntries(players.map(p => [p.id, 0]));
 const plus = (tally: Tally, id: string, amount: number): Tally => ({ ...tally, [id]: (tally[id] ?? 0) + amount });
 const go = (game: Game, phase: Phase, patch: Partial<Game> = {}): Game =>
@@ -84,16 +74,12 @@ export function stakes(game: Pick<Game, 'rows' | 'position'>) {
   return game.rows.length;
 }
 
-export function deal(settings: Settings, players: Player[], now: number, step = 1, random = Math.random): Game {
+export function deal(settings: Settings, players: Player[], now: number, random = Math.random): Game {
   const pyramid = (settings.rows * (settings.rows + 1)) / 2;
   const packs = Math.ceil((players.length * HAND + pyramid) / 52);
-  const deck = Array.from({ length: packs * 52 }, (_, i) => i % 52);
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
-  }
+  const deck = newDeck(packs, random);
   return {
-    step, settings, players, phase: 'memorize',
+    step: 1, settings, players, phase: 'memorize',
     hands: Object.fromEntries(players.map(p => [p.id, deck.splice(0, HAND)])),
     rows: Array.from({ length: settings.rows }, (_, floor) => deck.splice(0, settings.rows - floor)),
     position: -1,
@@ -305,3 +291,8 @@ function podium(game: Game): NonNullable<View['final']> {
     errors: game.errors, hands: game.hands,
   };
 }
+
+export const pyramid: GameRules<Game, Settings> = {
+  deal, advance, viewOf,
+  handsOf: game => (game.phase === 'memorize' ? game.hands : undefined), // ensuite, il faut s'en souvenir
+};

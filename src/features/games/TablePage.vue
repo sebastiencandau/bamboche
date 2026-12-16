@@ -4,10 +4,10 @@ import { uid } from '@/core/session';
 import { account } from '@/features/account/account';
 import StateMessage from '@/shared/StateMessage.vue';
 import { useWakeLock } from '@/shared/useWakeLock';
+import { GAMES } from './catalog';
+import type { Player } from './common';
 import Lobby from './components/Lobby.vue';
 import { type Table, watchPlayers, watchTable } from './game.service';
-import PyramidTable from './pyramid/PyramidTable.vue';
-import type { Player } from './pyramid/pyramid';
 
 const props = defineProps<{ id: string }>();
 
@@ -26,7 +26,7 @@ const hosting = computed(() => !!table.value && table.value.owner === account.va
     Cette partie n'existe pas ou a été supprimée. Vérifie le lien.
   </StateMessage>
   <template v-else-if="table && players">
-    <PyramidTable v-if="table.view" :id="id" :view="table.view" :me="me" :hosting="hosting" />
+    <component :is="GAMES[table.kind].table" v-if="table.view" :id="id" :view="table.view" :me="me" :hosting="hosting" />
     <Lobby v-else :table="table" :players="players" :me="me" :hosting="hosting" />
   </template>
 </template>

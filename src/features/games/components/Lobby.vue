@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue';
 import ShareLink from '@/shared/ShareLink.vue';
 import { useAction } from '@/shared/useAction';
+import { GAMES } from '../catalog';
+import type { Player } from '../common';
 import { joinTable, leaveTable, removePlayer, type Table } from '../game.service';
-import { MAX_PLAYERS, type Player } from '../pyramid/pyramid';
 import HostLobby from './HostLobby.vue';
 
 const props = defineProps<{ table: Table; players: Player[]; me: string; hosting: boolean }>();
@@ -13,10 +14,11 @@ function remembered() {
   try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; }
 }
 
+const game = GAMES[props.table.kind];
 const { busy, message, run } = useAction();
 const name = ref(remembered());
 const seated = computed(() => props.players.some(player => player.id === props.me));
-const full = computed(() => props.players.length >= MAX_PLAYERS);
+const full = computed(() => props.players.length >= game.players.max);
 const sips = computed(() => props.table.settings.unit === 'sip');
 
 async function join() {
@@ -35,7 +37,7 @@ const kick = (player: Player) => run(() => removePlayer(props.table.id, player.i
 </script>
 
 <template>
-  <h1>La Pyramide</h1>
+  <h1>{{ game.title }}</h1>
   <p v-if="seated && !hosting" class="lead">Tu es à table. La partie démarre dès que l'hôte la lance.</p>
   <p v-else-if="!seated" class="lead">Entre ton prénom pour jouer, ou laisse cette page ouverte pour regarder.</p>
 
@@ -47,6 +49,8 @@ const kick = (player: Player) => run(() => removePlayer(props.table.id, player.i
     <button class="btn" :disabled="busy || full || !name.trim()">{{ full ? 'La table est pleine' : 'Je joue' }}</button>
   </form>
   <p v-if="message" class="error" role="alert">{{ message }}</p>
+
+  <component :is="game.fact" v-if="game.fact" class="fact" />
 
   <section class="seats">
     <h2>{{ players.length ? `${players.length} à table` : 'Personne à table' }}</h2>
@@ -60,23 +64,18 @@ const kick = (player: Player) => run(() => removePlayer(props.table.id, player.i
   </section>
 
   <HostLobby v-if="hosting" :table="table" :players="players" />
-  <ShareLink :to="{ name: 'table', params: { id: table.id } }" title="La Pyramide, rejoins la table" qr />
+  <ShareLink :to="{ name: 'table', params: { id: table.id } }" :title="`${game.title}, rejoins la table`" qr />
 
   <details class="rules" :open="!hosting">
     <summary>Les règles</summary>
-    <ol>
-      <li><strong>Retiens tes 4 cartes</strong>, dans l'ordre. Elles se cachent au bout de 10 secondes.</li>
-      <li>Une carte de la pyramide se retourne. <strong>Tu as 20 secondes</strong> pour dire que tu as la même et viser quelqu'un, ou passer. Tu as le droit de mentir.</li>
-      <li><strong>Bim !</strong> La personne visée accepte, ou crie menteur. Aucun chrono : on débat.</li>
-      <li>Si on t'accuse, montre la bonne carte de mémoire. <strong>Celui qui a tort prend le double.</strong></li>
-      <li>Plus on monte, plus ça vaut cher. À la fin, chacun récite sa main : {{ sips ? '2 gorgées' : '2 points' }} par erreur.</li>
-    </ol>
+    <component :is="game.guide" :settings="table.settings" />
     <p v-if="sips">Chacun boit ce qu'il veut, l'eau compte aussi.</p>
   </details>
 </template>
 
 <style scoped lang="scss">
 .join { margin-bottom: 8px; }
+.fact { margin-top: 20px; }
 
 .seats {
   margin: 24px 0 20px;
@@ -107,7 +106,7 @@ const kick = (player: Player) => run(() => removePlayer(props.table.id, player.i
   margin-top: 24px;
 
   summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
-  ol { margin: 0 0 12px; padding-left: 22px; }
-  li { margin-bottom: 8px; }
+  :deep(ol) { margin: 0 0 12px; padding-left: 22px; }
+  :deep(li) { margin-bottom: 8px; }
 }
 </style>

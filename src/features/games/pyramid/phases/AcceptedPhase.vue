@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import GameScreen from '../GameScreen.vue';
-import { groupStatus, nameIn, penalty, scoreOf } from '../wording';
+import GameScreen from '../../components/GameScreen.vue';
+import { nameIn, penalty, scoreOf } from '../../wording';
+import { groupStatus } from '../wording';
 import type { PhaseProps } from './props';
 
 const props = defineProps<PhaseProps>();

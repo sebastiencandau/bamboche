@@ -21,7 +21,7 @@ src/
   features/   un dossier par module, avec ses propres routes
     account/  compte organisateur (e-mail et mot de passe)
     party/    budget.ts et steps.ts (calculs purs), party.service.ts, une rubrique par case
-    games/    game.service.ts et useHost.ts (synchro), pyramid/ (règles pures et écrans du jeu)
+    games/    catalog.ts (liste des jeux), useHost.ts et game.service.ts (synchro), un dossier par jeu
     vote/     condorcet.ts (calcul pur), poll.service.ts (Firebase), pages et composants
 ```
 

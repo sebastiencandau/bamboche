@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, defineAsyncComponent, ref } from 'vue';
+import { type RouteLocationRaw, useRouter } from 'vue-router';
 
-const props = defineProps<{ id: string; question: string }>();
+const QrCode = defineAsyncComponent(() => import('./QrCode.vue'));
+
+const props = defineProps<{ to: RouteLocationRaw; title: string; qr?: boolean }>();
 
 const router = useRouter();
-const url = computed(() => new URL(router.resolve({ name: 'vote', params: { id: props.id } }).href, location.href).href);
+const url = computed(() => new URL(router.resolve(props.to).href, location.href).href);
 
 const field = ref<HTMLInputElement>();
 const copied = ref(false);
@@ -22,12 +24,13 @@ async function copy() {
   }
 }
 
-const share = () => navigator.share({ title: props.question, url: url.value }).catch(() => { /* partage annulé */ });
+const share = () => navigator.share({ title: props.title, url: url.value }).catch(() => { /* partage annulé */ });
 </script>
 
 <template>
   <div class="card share">
-    <input ref="field" :value="url" readonly aria-label="Lien du vote" @focus="($event.target as HTMLInputElement).select()" />
+    <QrCode v-if="qr" class="qr" :text="url" label="QR code du lien" />
+    <input ref="field" :value="url" readonly aria-label="Lien à partager" @focus="($event.target as HTMLInputElement).select()" />
     <div class="buttons">
       <button class="btn" @click="copy">{{ copied ? 'Copié !' : 'Copier le lien' }}</button>
       <button v-if="canShare" class="btn" @click="share">Partager</button>
@@ -37,6 +40,7 @@ const share = () => navigator.share({ title: props.question, url: url.value }).c
 
 <style scoped lang="scss">
 .share { background: $pink; }
+.qr { display: block; width: min(100%, 240px); margin: 0 auto 16px; border-radius: 12px; background: $paper; }
 
 input {
   width: 100%;

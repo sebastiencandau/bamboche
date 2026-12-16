@@ -1,6 +1,6 @@
 # Bamboche
 
-Organise une fête de l'idée au budget, et fais voter les invités.
+Organise une fête de l'idée au budget, fais voter les invités, et joue avec eux.
 
 Contexte, conventions et décisions du projet : [CLAUDE.md](CLAUDE.md).
 
@@ -21,6 +21,7 @@ src/
   features/   un dossier par module, avec ses propres routes
     account/  compte organisateur (e-mail et mot de passe)
     party/    budget.ts et steps.ts (calculs purs), party.service.ts, une rubrique par case
+    games/    game.service.ts et useHost.ts (synchro), pyramid/ (règles pures et écrans du jeu)
     vote/     condorcet.ts (calcul pur), poll.service.ts (Firebase), pages et composants
 ```
 
@@ -39,6 +40,12 @@ polls/$id          le vote, avec son propriétaire
 voted/$id/$index   noms déjà utilisés (public)
 votes/$id/$uid     bulletins (lisibles après avoir voté, ou à la clôture)
 claims/$id/$uid    lien entre un navigateur et un nom (illisible)
+
+games/$id               la table et ce que tout le monde voit
+gamePlayers/$id/$uid    prénoms à table
+gameMoves/$id/$step     coups des joueurs (hôte seul)
+gameHands/$id/$uid      ma main, effacée après les 10 secondes
+gameSecrets/$id         partie complète (hôte seul)
 ```
 
 ## Déploiement

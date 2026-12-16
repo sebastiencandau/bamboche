@@ -16,6 +16,9 @@ $page-width: 820px;
 $gutter: 20px;
 $radius: 18px;
 
+// Étoile de foire : pastille « ou » des duels, dos des cartes
+$burst: polygon(50% 0, 61% 14%, 78% 7%, 81% 25%, 98% 29%, 91% 46%, 100% 61%, 85% 69%, 85% 88%, 67% 85%, 55% 100%, 43% 86%, 26% 94%, 22% 76%, 4% 73%, 11% 56%, 0 42%, 15% 33%, 14% 14%, 33% 16%);
+
 // Réservé à la souris : sur écran tactile, :hover reste collé après un appui.
 @mixin hover {
   @media (hover: hover) {

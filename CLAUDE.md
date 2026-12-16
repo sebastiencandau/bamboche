@@ -4,12 +4,11 @@ Structure du code, données Firebase et commandes : @README.md
 
 ## État du projet
 
-_Mis à jour le 16 décembre 2026. Projet en pause._
+_Mis à jour le 16 décembre 2026._
 
 - **En ligne :** https://sebastiencandau.github.io/bamboche/
-- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras).
-- **Validé** par Seb sur un cas réel.
-- **En cours :** rien. Aucune PR ouverte.
+- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeu de la Pyramide à plusieurs.
+- **Validé** par Seb sur un cas réel : la fête et son budget. La Pyramide reste à essayer avec de vrais joueurs.
 
 ## Le produit
 
@@ -44,9 +43,10 @@ _Mis à jour le 16 décembre 2026. Projet en pause._
 
 **Organisation**
 - Un module = un dossier dans `features/`, avec ses routes. Ce qui sert à plusieurs modules va dans `shared/`.
-- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`. Un composant affiche, il ne calcule pas.
+- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `pyramid.ts`. Un composant affiche, il ne calcule pas.
 - **Firebase uniquement dans** `*.service.ts`, `account.ts` et `core/`. Jamais d'import `firebase/*` dans un composant.
 - Dans une fête, les rubriques utilisent `useParty()` (`context.ts`) : elles lisent `party` et `budget`, et écrivent avec `save({ 'guests/abc/paid': true })`.
+- **Jeux :** les règles sont une fonction pure (`advance` dans `pyramid.ts`) qui tourne sur le téléphone de l'hôte (`useHost.ts`). Les joueurs envoient des coups et n'affichent que `viewOf`, sans calculer. Un écran = un fichier dans `phases/`.
 - `useAction()` pour toute action réseau : bouton occupé, message d'échec, alerte si le réseau ne répond pas.
 
 **Style**
@@ -73,6 +73,9 @@ _Mis à jour le 16 décembre 2026. Projet en pause._
 | Vote non modifiable après création | Changer les choix fausserait les bulletins reçus. |
 | Condorcet, puis Schulze en cas de cycle | Le choix qui bat tous les autres gagne toujours. Les égalités restent affichées comme telles. |
 | Fête lisible par son organisateur seul | Surprises, montants et régimes alimentaires sont privés. |
+| L'hôte arbitre les jeux, pas un serveur | Firebase est déjà en temps réel. Un hôte bricoleur pourrait voir les cartes : accepté entre amis. |
+| Pyramide : chrono pour viser, jamais pour répondre | Le débat « menteur ou pas » est le cœur du jeu. |
+| Pyramide : la cible relance après un verdict, l'hôte retourne les cartes | Un seul joueur fait avancer tout le monde. L'hôte peut toujours passer un absent. |
 | URL avec `#` | GitHub Pages ne redirige pas les URL profondes. |
 | E-mail vérifié pour créer une fête ou un vote | Évite les comptes irrécupérables et les adresses des autres. |
 
@@ -85,10 +88,14 @@ _Mis à jour le 16 décembre 2026. Projet en pause._
 - Sans réseau, une écriture **n'échoue pas**, elle attend. D'où `useAction()` et le brouillon du vote (`draft.ts`).
 - Supprimer des données coupe les écoutes en cours avec une erreur de permission : ce n'est pas forcément une panne (voir `watchBallots`).
 - Une écriture refusée ne dit pas pourquoi : retrouver la raison avant d'afficher un message (voir `explainRefusal`).
+- Firebase efface les listes vides et les `null` : l'état d'une partie est stocké en JSON dans une chaîne.
+- Rien de secret dans `viewOf` (mains, cartes cachées, mensonges) : tout le monde peut lire `games/$id`. Un test le vérifie.
 - `onValue` peut répondre immédiatement depuis son cache : mettre `{ immediate: true }` sur les `watch` qui en dépendent.
 
 **Interface**
-- Un double appui tombe sur l'écran suivant : `DuelBoard` ignore les appuis pendant 350 ms.
+- Un double appui tombe sur l'écran suivant : `useTapGuard()` ignore les appuis pendant 350 ms.
+- Comparer les heures avec `now()` de `game.service.ts`, pas `Date.now()` : les téléphones ne sont pas à la même heure.
+- Les minuteurs se figent quand l'écran s'éteint : d'où `useWakeLock()` et la reprise au réveil dans `useHost`.
 - Dans `App.vue`, la `key` du `RouterView` utilise l'`id` de la route pour ne pas recharger la fête à chaque rubrique.
 
 **Déploiement**
@@ -112,6 +119,7 @@ Les parcours complets ont été testés avec un Firebase simulé (Playwright, et
 - On ne peut pas annuler un seul bulletin.
 - À deux ou trois votants, on peut deviner les bulletins. L'organisateur du projet Firebase peut les relier aux noms.
 - L'e-mail de confirmation est celui de Firebase, peu personnalisable.
+- Pyramide : l'hôte ne peut pas être remplacé en cours de partie, et on ne rejoint pas une partie commencée.
 
 ## Pistes pour la suite
 
@@ -122,7 +130,7 @@ Rien n'est décidé. Dans l'ordre conseillé :
 4. **Démarchage :** demandes de devis prêtes à envoyer, comparaison au prix par personne.
 5. **Documents :** devis signés, factures.
 6. **Paiement :** d'abord un lien de cagnotte, un prestataire intégré seulement si c'est réclamé.
-7. **Jeux :** points, défis, équipes.
+7. **Jeux :** d'autres jeux, rattacher une table à une fête, points et défis. Pour la Pyramide, un plafond de pénalités par carte si un joueur se fait acharner dessus.
 
 Côté style : révélation du podium, affiche du résultat à partager, thème par fête.
 

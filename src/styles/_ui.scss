@@ -24,6 +24,19 @@
   &:disabled { opacity: 0.55; cursor: progress; }
 }
 
+// Gros boutons de jeu, à viser du pouce sans regarder
+.giant {
+  min-height: clamp(72px, 14svh, 108px);
+  padding: 10px 8px;
+  border-radius: $radius;
+  font: 400 25px/1.1 $font-display;
+
+  small { display: block; margin-top: 4px; font: 600 16px/1.2 $font-body; }
+}
+
+.light { background: $paper; color: $ink; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
 .btn-link {
   min-height: 44px;
   padding: 10px 0;

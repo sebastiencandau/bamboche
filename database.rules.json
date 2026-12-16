@@ -177,6 +177,78 @@
           ".validate": "newData.isString() && newData.val().matches(/^[012]+$/) && newData.val().length === root.child('polls/' + $pollId + '/duels').val()"
         }
       }
+    },
+    "games": {
+      ".read": "auth != null && auth.provider !== 'anonymous' && query.orderByChild === 'owner' && query.equalTo === auth.uid",
+      ".indexOn": "owner",
+      "$gameId": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.provider !== 'anonymous' && ((!data.exists() && auth.token.email_verified === true && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['owner', 'mode', 'unit', 'rows', 'step', 'createdAt'])",
+        "owner": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "mode": {
+          ".validate": "newData.isString() && newData.val().matches(/^(slow|fast)$/)"
+        },
+        "unit": {
+          ".validate": "newData.isString() && newData.val().matches(/^(sip|point)$/)"
+        },
+        "rows": {
+          ".validate": "newData.val() === 3 || newData.val() === 5"
+        },
+        "step": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{1,6}$/)"
+        },
+        "state": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50000"
+        },
+        "createdAt": {
+          ".validate": "newData.val() === now || newData.val() === data.val()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "gamePlayers": {
+      "$gameId": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('games/' + $gameId + '/owner').val() === auth.uid && !newData.exists()",
+        "$uid": {
+          ".write": "auth != null && root.child('games/' + $gameId + '/step').val() === '0' && (auth.uid === $uid || (root.child('games/' + $gameId + '/owner').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+        }
+      }
+    },
+    "gameHands": {
+      "$gameId": {
+        ".write": "auth != null && root.child('games/' + $gameId + '/owner').val() === auth.uid",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+        }
+      }
+    },
+    "gameMoves": {
+      "$gameId": {
+        ".read": "auth != null && root.child('games/' + $gameId + '/owner').val() === auth.uid",
+        ".write": "auth != null && root.child('games/' + $gameId + '/owner').val() === auth.uid && !newData.exists()",
+        "$step": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && root.child('games/' + $gameId + '/step').val() === $step && root.child('gamePlayers/' + $gameId + '/' + auth.uid).exists()",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          }
+        }
+      }
+    },
+    "gameSecrets": {
+      "$gameId": {
+        ".read": "auth != null && root.child('games/' + $gameId + '/owner').val() === auth.uid",
+        ".write": "auth != null && root.child('games/' + $gameId + '/owner').val() === auth.uid",
+        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50000"
+      }
     }
   }
 }

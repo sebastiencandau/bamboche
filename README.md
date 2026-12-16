@@ -1,4 +1,4 @@
-# Bamboche
+# Bambol
 
 Organise une fête de l'idée au budget, fais voter les invités, et joue avec eux.
 

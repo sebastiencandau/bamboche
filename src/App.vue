@@ -9,7 +9,7 @@ openSession();
 
 <template>
   <header v-if="!$route.meta.immersive" class="header">
-    <RouterLink to="/" class="brand">Bamboche</RouterLink>
+    <RouterLink to="/" class="brand">Bambol</RouterLink>
     <nav v-if="account" class="nav">
       <RouterLink :to="{ name: 'my-parties' }">Fêtes</RouterLink>
       <RouterLink :to="{ name: 'my-polls' }">Votes</RouterLink>

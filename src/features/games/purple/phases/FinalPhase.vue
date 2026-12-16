@@ -24,7 +24,7 @@ const awards = computed(() => [
     <ScoreList :players="view.players" :unit="view.settings.unit" :scores="view.total" :me="me" />
     <GameAwards :players="view.players" :awards="awards" :me="me" />
     <template v-if="!hosting" #controls>
-      <p>L'hôte peut relancer une partie. <RouterLink to="/">Découvrir Bamboche</RouterLink></p>
+      <p>L'hôte peut relancer une partie. <RouterLink to="/">Découvrir Bambol</RouterLink></p>
     </template>
   </GameScreen>
 </template>

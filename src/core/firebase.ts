@@ -3,6 +3,7 @@ import { getAuth } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
 
 // Valeurs publiques par nature : ce sont les règles de la base qui protègent les données.
+// « bamboche » est l'ancien nom de l'app : l'identifiant d'un projet Firebase ne se change pas.
 const config = {
   apiKey: 'AIzaSyD7wux4dWGqRQ666_Nx2i7P-MoLvdjWduw',
   authDomain: 'bamboche-1362a.firebaseapp.com',

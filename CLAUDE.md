@@ -1,4 +1,4 @@
-# Bamboche : contexte pour Claude
+# Bambol : contexte pour Claude
 
 Structure du code, données Firebase et commandes : @README.md
 
@@ -6,7 +6,7 @@ Structure du code, données Firebase et commandes : @README.md
 
 _Mis à jour le 16 décembre 2026._
 
-- **En ligne :** https://sebastiencandau.github.io/bamboche/
+- **En ligne :** https://sebastiencandau.github.io/bambol/
 - **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeux à plusieurs (la Pyramide, le Purple).
 - **Validé** par Seb sur un cas réel : la fête et son budget. Les jeux restent à essayer avec de vrais joueurs.
 
@@ -104,6 +104,7 @@ _Mis à jour le 16 décembre 2026._
 - Dans `App.vue`, la `key` du `RouterView` utilise l'`id` de la route pour ne pas recharger la fête à chaque rubrique.
 
 **Déploiement**
+- L'app s'appelait Bamboche. L'identifiant Firebase `bamboche-1362a` garde l'ancien nom et **ne doit pas être renommé** dans le code : il ne peut pas changer.
 - L'erreur `No artifacts named "github-pages"` est un raté de GitHub : lancer **Actions > Déploiement > Run workflow**, pas « Re-run jobs ».
 
 ## Avant d'ouvrir une PR

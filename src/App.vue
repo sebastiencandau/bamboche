@@ -8,16 +8,17 @@ openSession();
 </script>
 
 <template>
-  <header class="header">
+  <header v-if="!$route.meta.immersive" class="header">
     <RouterLink to="/" class="brand">Bamboche</RouterLink>
     <nav v-if="account" class="nav">
       <RouterLink :to="{ name: 'my-parties' }">Fêtes</RouterLink>
       <RouterLink :to="{ name: 'my-polls' }">Votes</RouterLink>
+      <RouterLink :to="{ name: 'my-tables' }">Jeux</RouterLink>
       <button class="btn-link" @click="signOut">Déconnexion</button>
     </nav>
   </header>
 
-  <main class="main">
+  <main class="main" :class="{ immersive: $route.meta.immersive }">
     <RouterView v-if="status === 'ready'" :key="String($route.params.id ?? $route.path)" />
     <StateMessage v-else-if="status === 'failed'" title="Panne de sono">
       Connexion impossible. Recharge la page pour réessayer.
@@ -49,7 +50,7 @@ openSession();
 .nav {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   font-size: 16px;
 
   a { padding: 10px 0; font-weight: 600; }
@@ -61,5 +62,8 @@ openSession();
   padding: clamp(19px, 6vw, 47px) $gutter 64px;
 
   @include short { padding-top: 8px; }
+
+  // Jeux : plein écran, sans menu
+  &.immersive { padding-block: 14px 16px; }
 }
 </style>

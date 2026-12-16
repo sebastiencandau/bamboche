@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import BuntingBar from '@/shared/BuntingBar.vue';
+import { useTapGuard } from '@/shared/useTapGuard';
 import { type Answer, pairsOf } from '../condorcet';
 import { type Duel, loadDraft, saveDraft } from '../draft';
 import type { Poll } from '../poll.service';
-
-const DOUBLE_TAP_MS = 350;
 
 const props = defineProps<{ poll: Poll; voter: number; sending: boolean; error: string }>();
 const emit = defineEmits<{ submit: [ballot: string]; leave: [] }>();
@@ -36,16 +35,11 @@ const answers: Answer[] = draft?.answers ?? [];
 const step = ref(draft?.step ?? 0);
 const duel = computed(() => duels[step.value]);
 
-let shownAt = 0;
+const { tap, reset } = useTapGuard();
 watch(step, value => {
-  shownAt = performance.now();
+  reset();
   saveDraft(props.poll.id, { voter: props.voter, duels, answers, step: value });
 }, { immediate: true });
-
-/** Ignore le second appui d'un double appui, qui tomberait sur l'écran suivant. */
-function tap(action: () => void) {
-  if (performance.now() - shownAt >= DOUBLE_TAP_MS) action();
-}
 
 const play = (answer: Answer) => tap(() => {
   answers[duel.value!.slot] = answer;
@@ -136,7 +130,7 @@ h1 {
   height: 76px;
   margin: auto;
   background: $sun;
-  clip-path: polygon(50% 0, 61% 14%, 78% 7%, 81% 25%, 98% 29%, 91% 46%, 100% 61%, 85% 69%, 85% 88%, 67% 85%, 55% 100%, 43% 86%, 26% 94%, 22% 76%, 4% 73%, 11% 56%, 0 42%, 15% 33%, 14% 14%, 33% 16%);
+  clip-path: $burst;
   font: 400 23px/1 $font-display;
   pointer-events: none;
 }

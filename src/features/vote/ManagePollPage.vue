@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import AccountGate from '@/features/account/AccountGate.vue';
+import ShareLink from '@/shared/ShareLink.vue';
 import StateMessage from '@/shared/StateMessage.vue';
 import { useAction } from '@/shared/useAction';
-import ShareLink from './components/ShareLink.vue';
 import { closePoll, deletePoll } from './poll.service';
 import { usePoll } from './usePoll';
 
@@ -36,7 +36,7 @@ function destroy() {
 
       <template v-if="poll.open">
         <p class="lead">Envoie ce lien aux participants. Pas besoin de compte pour voter.</p>
-        <ShareLink :id="id" :question="poll.question" />
+        <ShareLink :to="{ name: 'vote', params: { id } }" :title="poll.question" />
       </template>
       <p v-else class="lead">Ce vote est terminé.</p>
 

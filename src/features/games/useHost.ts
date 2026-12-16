@@ -1,7 +1,8 @@
 import { onScopeDispose, shallowRef, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAction } from '@/shared/useAction';
 import type { BaseGame, GameRules, Moves, Player } from './common';
-import { now, publish, resetTable, watchGame, watchMoves } from './game.service';
+import { deleteTable, now, publish, resetTable, watchGame, watchMoves } from './game.service';
 
 const MARGIN_MS = 650; // juste après le délai laissé aux derniers coups
 
@@ -9,6 +10,7 @@ const MARGIN_MS = 650; // juste après le délai laissé aux derniers coups
 export function useHost<Game extends BaseGame, Settings>(id: string, rules: GameRules<Game, Settings>) {
   const game = shallowRef<Game | null>();
   const moves = shallowRef<Moves>({});
+  const router = useRouter();
   const { message, run } = useAction();
   const lost = (error: Error) => {
     console.error(error);
@@ -51,6 +53,13 @@ export function useHost<Game extends BaseGame, Settings>(id: string, rules: Game
     force: () => step(true),
     end: () => {
       if (game.value && rules.end) run(() => publish(id, rules.end!(game.value!), rules), 'Impossible de terminer. Réessaie.');
+    },
+    destroy: () => {
+      if (!confirm('Supprimer la partie pour tout le monde ?')) return;
+      run(async () => {
+        await router.replace({ name: 'my-tables' }); // avant, pour couper les écoutes de la table
+        await deleteTable(id);
+      }, 'Suppression impossible. Réessaie.');
     },
     reset: () => run(() => resetTable(id), 'Impossible de relancer. Réessaie.'),
   };

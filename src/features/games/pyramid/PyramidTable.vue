@@ -14,7 +14,7 @@ import ShowPhase from './phases/ShowPhase.vue';
 import VerdictPhase from './phases/VerdictPhase.vue';
 import { pyramid, type View } from './pyramid';
 
-const props = defineProps<{ id: string; view: View; me: string; hosting: boolean }>();
+const props = defineProps<{ id: string; view: View; me: string; hosting: boolean; closed: boolean }>();
 
 const SCREENS = {
   memorize: MemorizePhase, choose: ChoosePhase, bim: BimPhase, answer: AnswerPhase, accepted: AcceptedPhase,

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 import TicketList from '@/shared/TicketList.vue';
 import { useAction } from '@/shared/useAction';
 import { GAMES } from '../catalog';
-import { createTable, type Kind, type Table, watchMyTables } from '../game.service';
+import { createTable, deleteTable, isOver, type Kind, type Table, watchMyTables } from '../game.service';
 
 const props = defineProps<{ owner: string }>();
 
@@ -15,7 +15,11 @@ const failed = ref(false);
 
 onScopeDispose(watchMyTables(
   props.owner,
-  value => (tables.value = value),
+  value => {
+    tables.value = value.filter(table => !isOver(table));
+    // Onglet fermé sur l'écran des scores : la table n'a pas pu être supprimée en partant.
+    value.filter(isOver).forEach(table => deleteTable(table.id).catch(console.error));
+  },
   error => {
     console.error(error);
     failed.value = true;
@@ -27,9 +31,8 @@ const day = (time: number) => new Date(time).toLocaleString('fr', { weekday: 'lo
 const tickets = (list: Table[]) => list.map(table => ({
   id: table.id,
   title: GAMES[table.kind].title,
-  detail: `${!table.view ? 'Prête à jouer' : table.view.phase === 'final' ? 'Terminée' : 'En cours'}, ouverte ${day(table.createdAt)}`,
+  detail: `${table.view ? 'En cours' : 'Prête à jouer'}, ouverte ${day(table.createdAt)}`,
   to: { name: 'table', params: { id: table.id } },
-  past: table.view?.phase === 'final',
 }));
 
 const create = (kind: Kind) => run(async () => {

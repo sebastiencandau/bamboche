@@ -7,7 +7,7 @@ import FinalPhase from './phases/FinalPhase.vue';
 import RevealPhase from './phases/RevealPhase.vue';
 import { purple, type View } from './purple';
 
-const props = defineProps<{ id: string; view: View; me: string; hosting: boolean }>();
+const props = defineProps<{ id: string; view: View; me: string; hosting: boolean; closed: boolean }>();
 
 const SCREENS = { bet: BetPhase, reveal: RevealPhase, final: FinalPhase };
 const TONES: Record<string, Tone> = { reveal: 'purple' };

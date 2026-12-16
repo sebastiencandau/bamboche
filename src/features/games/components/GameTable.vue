@@ -22,15 +22,18 @@ const props = defineProps<{
   main?: string;
   skip?: string;
   canEnd?: boolean;
+  lasting?: string; // écran à garder tel quel d'une étape à l'autre, pour ne pas couper une animation
 }>();
 
 /** Un téléphone qui n'a pas rejoint la table regarde la partie, sur une télé par exemple. */
 const playing = computed(() => props.view.players.some(player => player.id === props.me));
 
+const { message, run } = useAction();
 const move = shallowRef<string>();
 const tone = ref<Tone>(); // un écran peut changer d'ambiance en cours de route
 watch(() => props.view.step, (step, _, onCleanup) => {
   move.value = tone.value = undefined;
+  message.value = '';
   if (playing.value) onCleanup(watchMyMove(props.id, step, value => (move.value = value)));
 }, { immediate: true });
 
@@ -40,7 +43,6 @@ watch(() => props.withHand && playing.value, (visible, _, onCleanup) => {
   if (visible) onCleanup(watchMyHand(props.id, value => (hand.value = value)));
 }, { immediate: true });
 
-const { message, run } = useAction();
 async function play(value: string) {
   const { step } = props.view;
   buzz(15);
@@ -54,7 +56,7 @@ async function play(value: string) {
     <div class="backdrop" />
     <component
       :is="screens[view.phase]"
-      :key="view.step"
+      :key="view.phase === lasting ? lasting : view.step"
       :view="view"
       :me="playing ? me : undefined"
       :move="move"

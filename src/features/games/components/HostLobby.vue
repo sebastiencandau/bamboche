@@ -31,9 +31,9 @@ const change = (settings: Settings) =>
       </label>
     </fieldset>
     <p>{{ game.hint(table.settings) }}</p>
-    <button class="btn" :disabled="busy || !ready" @click="start(table.settings, players)">Distribuer les cartes</button>
+    <button class="btn" :disabled="busy || !ready" @click="start(table.settings, players)">Lancer la partie</button>
     <p v-if="players.length < game.players.min" class="info">Il faut être au moins {{ game.players.min }}. Ajoute ton prénom, et fais scanner le QR code.</p>
-    <p v-else class="info">Garde cette page ouverte pendant la partie : c'est ton téléphone qui distribue.</p>
+    <p v-else class="info">Garde cette page ouverte pendant la partie : c'est ton téléphone qui fait tourner le jeu.</p>
     <p v-if="failure || message" class="error" role="alert">{{ failure || message }}</p>
     <button class="btn-link" :disabled="busy" @click="destroy">Supprimer la table</button>
   </section>

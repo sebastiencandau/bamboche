@@ -7,7 +7,7 @@ Structure du code, données Firebase et commandes : @README.md
 _Mis à jour le 16 décembre 2026._
 
 - **En ligne :** https://sebastiencandau.github.io/bambol/
-- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeux à plusieurs (la Pyramide, le Purple).
+- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeux à plusieurs (la Pyramide, le Purple, le PMU).
 - **Validé** par Seb sur un cas réel : la fête et son budget. Les jeux restent à essayer avec de vrais joueurs.
 
 ## Le produit
@@ -43,7 +43,7 @@ _Mis à jour le 16 décembre 2026._
 
 **Organisation**
 - Un module = un dossier dans `features/`, avec ses routes. Ce qui sert à plusieurs modules va dans `shared/`.
-- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `pyramid.ts`, `purple.ts`. Un composant affiche, il ne calcule pas.
+- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `pyramid.ts`, `purple.ts`, `race.ts`, `track.ts`. Un composant affiche, il ne calcule pas.
 - **Firebase uniquement dans** `*.service.ts`, `account.ts` et `core/`. Jamais d'import `firebase/*` dans un composant.
 - Dans une fête, les rubriques utilisent `useParty()` (`context.ts`) : elles lisent `party` et `budget`, et écrivent avec `save({ 'guests/abc/paid': true })`.
 - **Jeux :** les règles sont des fonctions pures (`GameRules` dans `common.ts`) qui tournent sur le téléphone de l'hôte (`useHost.ts`). Les joueurs envoient des coups et n'affichent que `viewOf`, sans calculer. Un écran = un fichier dans `phases/`.
@@ -80,6 +80,9 @@ _Mis à jour le 16 décembre 2026._
 | Pyramide : la cible relance après un verdict, l'hôte retourne les cartes | Un seul joueur fait avancer tout le monde. L'hôte peut toujours passer un absent. |
 | Purple : on compte les cartes posées, pas les bonnes réponses | Purple en pose deux, c'est tout son intérêt. |
 | Purple : les tours s'égalisent, même quand on choisit le suivant | Personne n'est oublié ni acharné toute la soirée. |
+| PMU : la position est une fonction de l'heure, seuls les écarts entre chevaux passent sur le réseau | Chaque téléphone anime seul, sans saccade. Mon cheval réagit tout de suite chez moi, puis glisse vers la position décidée par l'hôte. |
+| PMU : tout est figé avant la ligne d'arrivée | L'arrivée est identique sur tous les écrans. |
+| PMU : moyenne de l'écurie, sans les absents | Un cheval populaire n'est pas avantagé, un téléphone en veille ne pénalise personne. |
 | Les jeux se jouent sans télé | Tout s'affiche sur chaque téléphone. Ouvrir le lien sans prénom sert à regarder. |
 | Table supprimée quand l'hôte quitte les scores, pas dès la fin de la partie | Il doit pouvoir rejouer, et un téléphone en veille recevoir les scores. Si l'onglet a été fermé, la page Jeux nettoie à la visite suivante. |
 | URL avec `#` | GitHub Pages ne redirige pas les URL profondes. |
@@ -139,7 +142,7 @@ Rien n'est décidé. Dans l'ordre conseillé :
 4. **Démarchage :** demandes de devis prêtes à envoyer, comparaison au prix par personne.
 5. **Documents :** devis signés, factures.
 6. **Paiement :** d'abord un lien de cagnotte, un prestataire intégré seulement si c'est réclamé.
-7. **Jeux :** le PMU (course des as, mis de côté par Seb), rattacher une table à une fête, points et défis. Pour la Pyramide, un plafond de pénalités par carte si un joueur se fait acharner dessus.
+7. **Jeux :** nouvelles épreuves du PMU (dopage : boire pour un boost, coup bas : ralentir un autre), rattacher une table à une fête, points et défis. Pour la Pyramide, un plafond de pénalités par carte si un joueur se fait acharner dessus.
 
 Côté style : révélation du podium, affiche du résultat à partager, thème par fête.
 

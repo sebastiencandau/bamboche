@@ -6,6 +6,8 @@ import PurpleFact from './purple/PurpleFact.vue';
 import PurpleGuide from './purple/PurpleGuide.vue';
 import * as pyramid from './pyramid/pyramid';
 import PyramidGuide from './pyramid/PyramidGuide.vue';
+import * as race from './race/race';
+import RaceGuide from './race/RaceGuide.vue';
 
 /** Un réglage proposé à l'hôte, et ses valeurs possibles. */
 export interface Choice {
@@ -31,6 +33,23 @@ export interface GameInfo {
 const UNIT: Choice = { key: 'unit', title: 'On joue', options: [{ value: 'sip', label: 'des gorgées' }, { value: 'point', label: 'des points' }] };
 
 export const GAMES: Record<Kind, GameInfo> = {
+  race: {
+    title: 'Le PMU',
+    pitch: 'Mise tes gorgées sur un cheval, puis fais-le gagner avec ton pouce.',
+    players: { min: race.MIN_PLAYERS, max: race.MAX_PLAYERS },
+    defaults: { races: 3, max: 5, unit: 'sip' },
+    choices: [
+      { key: 'races', title: 'Courses', options: [1, 3, 5].map(value => ({ value, label: String(value) })) },
+      { key: 'max', title: 'Mise maximale', options: [2, 3, 5].map(value => ({ value, label: String(value) })) },
+      UNIT,
+    ],
+    hint: (settings: race.Settings) =>
+      `Une course dure une minute. Personne ne prend plus de ${race.capOf(settings)} ${settings.unit === 'sip' ? 'gorgées' : 'points'} à chaque fois.`,
+    rules: race.race,
+    table: defineAsyncComponent(() => import('./race/RaceTable.vue')),
+    guide: RaceGuide,
+  },
+
   pyramid: {
     title: 'La Pyramide',
     pitch: 'Quatre cartes à retenir, des gorgées à distribuer, et le droit de mentir.',

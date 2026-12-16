@@ -68,4 +68,5 @@ const create = (kind: Kind) => run(async () => {
 
 .pyramid { background: $tomato; color: $paper; }
 .purple { background: $purple; color: $paper; }
+.race { background: $blue; color: $paper; }
 </style>

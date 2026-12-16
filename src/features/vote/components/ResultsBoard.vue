@@ -3,13 +3,14 @@ import confetti from 'canvas-confetti';
 import { computed, watch } from 'vue';
 import { tally } from '../condorcet';
 import type { Poll } from '../poll.service';
+import DuelLadder from './DuelLadder.vue';
 import DuelMatrix from './DuelMatrix.vue';
+import VotingMethod from './VotingMethod.vue';
 
 const props = defineProps<{ poll: Poll; ballots: string[] }>();
 
 const result = computed(() => tally(props.poll.choices.length, props.ballots));
 const podium = computed(() => result.value.ranking.slice(0, 3));
-const others = computed(() => result.value.ranking.slice(3));
 const finished = computed(() => !props.poll.open && props.ballots.length > 0);
 
 const turnout = computed(() =>
@@ -21,8 +22,6 @@ const verdict = computed(() => {
     ? `Égalité entre ${new Intl.ListFormat('fr').format(winners)}`
     : `${winners[0]} l'emporte !`;
 });
-
-const score = (duelsWon: number) => `${duelsWon} / ${props.poll.choices.length - 1}`;
 
 watch(finished, done => {
   if (done) confetti({
@@ -47,37 +46,25 @@ watch(finished, done => {
       <TransitionGroup name="rank" tag="ol" class="podium">
         <li v-for="r in podium" :key="r.choice" :class="`place-${r.rank}`">
           <span class="name">{{ poll.choices[r.choice] }}</span>
-          <span class="step">
-            <b>{{ r.rank }}</b>
-            <span>{{ score(r.duelsWon) }} duels</span>
-          </span>
+          <b class="step">{{ r.rank }}</b>
         </li>
       </TransitionGroup>
 
-      <TransitionGroup v-if="others.length" name="rank" tag="ol" class="others">
-        <li v-for="r in others" :key="r.choice">
-          <b>{{ r.rank }}</b>
-          <span class="name">{{ poll.choices[r.choice] }}</span>
-          <span>{{ score(r.duelsWon) }} duels</span>
-        </li>
-      </TransitionGroup>
-
-      <p v-if="!result.hasCondorcetWinner">
-        Aucun choix ne bat tous les autres : le classement suit la méthode Schulze.
-      </p>
+      <DuelLadder :choices="poll.choices" :tally="result" />
       <DuelMatrix :choices="poll.choices" :tally="result" />
+      <VotingMethod />
     </template>
   </section>
 </template>
 
 <style scoped lang="scss">
-.podium, .others { margin: 0 0 20px; padding: 0; list-style: none; }
-
 .podium {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  margin-top: 36px;
+  margin: 36px 0 28px;
+  padding: 0;
+  list-style: none;
 
   li {
     flex: 1;
@@ -99,40 +86,18 @@ watch(finished, done => {
 }
 
 .step {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  height: 100px;
+  display: block;
+  height: 76px;
   padding: 14px 6px;
   border-radius: 12px 12px 0 0;
   background: $ink;
   color: $paper;
-  font-size: 15px;
-  font-weight: 600;
+  font: 400 40px/1 $font-display;
   transition: height 0.4s;
-
-  b { font: 400 40px/1 $font-display; }
 }
 
-.place-1 .step { height: 210px; background: $tomato; }
-.place-1 .step b { font-size: 76px; }
-.place-2 .step { height: 150px; background: $blue; }
-
-.others li {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 14px 18px;
-  background: $paper;
-
-  &:first-child { border-radius: $radius $radius 0 0; }
-  &:last-child { border-radius: 0 0 $radius $radius; }
-  &:only-child { border-radius: $radius; }
-  & + li { border-top: 2px solid $sun; }
-
-  .name { flex: 1; min-width: 0; font-weight: 700; @include long-words; }
-}
+.place-1 .step { height: 170px; background: $tomato; font-size: 76px; }
+.place-2 .step { height: 118px; background: $blue; }
 
 .rank-move { transition: transform 0.5s; }
 </style>

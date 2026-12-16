@@ -2,7 +2,7 @@
 import type { RouteLocationRaw } from 'vue-router';
 
 /** Liste de billets d'entrée cliquables. */
-defineProps<{ tickets: { id: string; title: string; detail: string; to: RouteLocationRaw; past: boolean }[] }>();
+defineProps<{ tickets: { id: string; title: string; detail: string; to: RouteLocationRaw; past?: boolean }[] }>();
 </script>
 
 <template>

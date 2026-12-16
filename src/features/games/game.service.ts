@@ -18,6 +18,8 @@ export interface Table {
   view?: BaseView; // absent tant que la partie n'a pas commencé
 }
 
+export const isOver = (table: Table) => table.view?.phase === 'final';
+
 /** Forme en base. `state` est du JSON : Firebase effacerait les listes vides et les `null`. */
 interface StoredTable {
   owner: string;

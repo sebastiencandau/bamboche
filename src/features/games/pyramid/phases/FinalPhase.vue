@@ -29,9 +29,6 @@ const awards = computed(() => [
       <p><strong>Ta main</strong> : {{ errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : 'sans faute' }}</p>
       <div class="hand"><PlayingCard v-for="(card, i) in final.hands[me]" :key="i" :card="card" up /></div>
     </template>
-    <template v-if="!hosting" #controls>
-      <p>L'hôte peut relancer une partie. <RouterLink to="/">Découvrir Bambol</RouterLink></p>
-    </template>
   </GameScreen>
 </template>
 

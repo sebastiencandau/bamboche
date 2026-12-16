@@ -81,6 +81,7 @@ _Mis à jour le 16 décembre 2026._
 | Purple : on compte les cartes posées, pas les bonnes réponses | Purple en pose deux, c'est tout son intérêt. |
 | Purple : les tours s'égalisent, même quand on choisit le suivant | Personne n'est oublié ni acharné toute la soirée. |
 | Les jeux se jouent sans télé | Tout s'affiche sur chaque téléphone. Ouvrir le lien sans prénom sert à regarder. |
+| Table supprimée quand l'hôte quitte les scores, pas dès la fin de la partie | Il doit pouvoir rejouer, et un téléphone en veille recevoir les scores. Si l'onglet a été fermé, la page Jeux nettoie à la visite suivante. |
 | URL avec `#` | GitHub Pages ne redirige pas les URL profondes. |
 | E-mail vérifié pour créer une fête ou un vote | Évite les comptes irrécupérables et les adresses des autres. |
 

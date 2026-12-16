@@ -14,6 +14,7 @@ const props = defineProps<{
   view: BaseView;
   me: string;
   hosting: boolean;
+  closed: boolean; // l'hôte a supprimé la table, il ne reste que les scores
   rules: GameRules<any, any>;
   screens: Record<string, Component>;
   tones?: Record<string, Tone>;
@@ -63,6 +64,9 @@ async function play(value: string) {
       @tone="(value: Tone) => (tone = value)"
     />
     <p v-if="message" class="warning" role="alert">{{ message }}</p>
+    <p v-if="!hosting && view.phase === 'final'" class="after">
+      {{ closed ? 'La table est fermée.' : "L'hôte peut relancer une partie." }} <RouterLink to="/">Découvrir Bambol</RouterLink>
+    </p>
     <HostPanel
       v-if="hosting" :id="id" :rules="rules" :step="view.step" :over="view.phase === 'final'"
       :main="main" :skip="skip" :can-end="canEnd"
@@ -87,6 +91,7 @@ async function play(value: string) {
 }
 
 .backdrop { position: fixed; inset: 0; z-index: -1; background: var(--ground); transition: background-color 0.25s; }
+.after { margin: 0; text-align: center; }
 .warning { margin: 0; font-weight: 700; text-align: center; }
 
 // Les boutons restent lisibles sur le fond sombre des accusations.

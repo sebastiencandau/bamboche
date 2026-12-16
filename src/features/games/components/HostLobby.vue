@@ -1,31 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useAction } from '@/shared/useAction';
 import { GAMES } from '../catalog';
 import type { Player } from '../common';
-import { deleteTable, type Settings, type Table, updateSettings } from '../game.service';
+import { type Settings, type Table, updateSettings } from '../game.service';
 import { useHost } from '../useHost';
 
 const props = defineProps<{ table: Table; players: Player[] }>();
 
-const router = useRouter();
 const game = GAMES[props.table.kind];
-const { message: failure, start } = useHost(props.table.id, game.rules);
+const { message: failure, start, destroy } = useHost(props.table.id, game.rules);
 const { busy, message, run } = useAction();
 
 const ready = computed(() => props.players.length >= game.players.min && props.players.length <= game.players.max);
 
 const change = (settings: Settings) =>
   run(() => updateSettings(props.table.id, { ...props.table.settings, ...settings }), 'Réglage non enregistré. Réessaie.');
-
-function destroy() {
-  if (!confirm('Supprimer cette table ?')) return;
-  run(async () => {
-    await router.replace({ name: 'my-tables' });
-    await deleteTable(props.table.id);
-  }, 'Suppression impossible. Réessaie.');
-}
 </script>
 
 <template>

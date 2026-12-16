@@ -15,7 +15,7 @@ const props = defineProps<{
   canEnd?: boolean;
 }>();
 
-const { message, force, reset, end } = useHost(props.id, props.rules);
+const { message, force, reset, end, destroy } = useHost(props.id, props.rules);
 const { tap, reset: guard } = useTapGuard();
 watch(() => props.step, guard);
 
@@ -26,9 +26,11 @@ const stop = () => { if (confirm('Terminer la partie maintenant ?')) end(); };
   <div class="host">
     <button v-if="over" class="btn" @click="tap(reset)">Rejouer</button>
     <button v-else-if="main" class="btn" @click="tap(force)">{{ main }}</button>
-    <div v-else-if="skip || canEnd" class="links">
-      <button v-if="skip" class="btn-link" @click="tap(force)">{{ skip }}</button>
+    <div class="links">
+      <button v-if="skip && !main && !over" class="btn-link" @click="tap(force)">{{ skip }}</button>
       <button v-if="canEnd" class="btn-link" @click="tap(stop)">Terminer</button>
+      <RouterLink v-if="over" class="btn-link" :to="{ name: 'my-tables' }">Fermer la table</RouterLink>
+      <button v-else class="btn-link" @click="tap(destroy)">Supprimer la partie</button>
     </div>
     <p v-if="message" role="alert">{{ message }}</p>
   </div>

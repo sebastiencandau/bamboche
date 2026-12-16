@@ -1,0 +1,139 @@
+# Bamboche : contexte pour Claude
+
+Structure du code, données Firebase et commandes : @README.md
+
+## État du projet
+
+_Mis à jour le 16 décembre 2026. Projet en pause._
+
+- **En ligne :** https://sebastiencandau.github.io/bamboche/
+- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras).
+- **Validé** par Seb sur un cas réel.
+- **En cours :** rien. Aucune PR ouverte.
+
+## Le produit
+
+**Promesse :** organiser une grosse fête soi-même, sans prestataire.
+
+**Pour qui :** des particuliers, des BDE. Gratuit pour une petite fête (invités, jeux, votes), avec des outils plus complets quand elle grossit. Ce n'est pas un outil pour commerciaux : on guide, on ne fait pas un CRM.
+
+**Principes à respecter dans chaque nouvelle fonction :**
+- Une fête commence avec un nom. **Tout le reste est facultatif** et se remplit dans n'importe quel ordre : une info manquante est une case vide, jamais un blocage.
+- **Une seule fête, du projet flou au bilan.** Pas d'objet « pré-fête » séparé : ce sont les étapes qui avancent (idée, devis, confirmé).
+- **Les participants n'ont pas de compte.** Seul l'organisateur en a un.
+- L'app dit toujours la prochaine chose utile à faire (`steps.ts`).
+- Un chiffre incertain s'affiche en fourchette, et une dépense sans prix est signalée. On n'affiche jamais un faux chiffre précis.
+
+## Travailler avec Seb
+
+- Développeur full-stack (Angular, Symfony). Pas besoin d'expliquer les bases.
+- Tout se passe **en français** : réponses, interface, commentaires, commits, PR.
+- Réponses courtes, avec des extraits ciblés plutôt que des fichiers entiers.
+- Il n'aime pas la sur-ingénierie ni les abstractions « au cas où ». Faire simple, réutiliser l'existant, une seule source de vérité.
+- Dire franchement ce qui n'a pas été testé ou ce qui semble être une mauvaise idée.
+
+**Git**
+- Jamais de push direct sur `main` : il est publié automatiquement. Une branche et une PR par sujet, que **Seb merge lui-même**.
+- Partir d'un `main` à jour. Merge plutôt que rebase.
+- Commits conventionnels, courts : `feat: module fête, de l'idée au budget`.
+- Dans la PR : ce qui change, et **en gras** toute action à faire dans Firebase, avec son ordre par rapport au merge.
+
+**Le repo est public.** Ne jamais y écrire de données réelles : noms d'invités, date ou montants d'une vraie fête, mot de passe. La config dans `core/firebase.ts` est publique par nature, ce sont les règles qui protègent.
+
+## Coder proprement ici
+
+**Organisation**
+- Un module = un dossier dans `features/`, avec ses routes. Ce qui sert à plusieurs modules va dans `shared/`.
+- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`. Un composant affiche, il ne calcule pas.
+- **Firebase uniquement dans** `*.service.ts`, `account.ts` et `core/`. Jamais d'import `firebase/*` dans un composant.
+- Dans une fête, les rubriques utilisent `useParty()` (`context.ts`) : elles lisent `party` et `budget`, et écrivent avec `save({ 'guests/abc/paid': true })`.
+- `useAction()` pour toute action réseau : bouton occupé, message d'échec, alerte si le réseau ne répond pas.
+
+**Style**
+- `<script setup lang="ts">`, props et emits typés, pas de store global.
+- Noms du code en anglais, textes et commentaires en français.
+- Un commentaire dit **pourquoi**, pas ce que fait la ligne.
+- Pas de nouvelle dépendance sans vraie raison.
+
+**Interface**
+- Ton direct et complice, tutoiement, une pointe d'humour (« Panne de sono »). Les messages d'erreur disent quoi faire.
+- Couleurs, polices et mixins : `styles/_tokens.scss`, injectés partout. Pas de couleur en dur (exception : les confettis, en JS).
+- Classes communes dans `_ui.scss` (`.card`, `.btn`, `.btn-link`, `.field`, `.lead`, `.error`…) : regarder là avant d'en créer.
+- Style : fond jaune, aplats francs, typo Shrikhand pour les titres, objets de fête (fanions, badges, billets, tampon, podium). Ni dégradés décoratifs ni ombres.
+- **Mobile d'abord :** rien ne déborde à 320 px, zones d'appui d'au moins 44 px, champs à 16 px minimum.
+- Survol avec `@include hover`, jamais `:hover` seul. Textes saisis par l'utilisateur avec `@include long-words`.
+
+## Décisions à ne pas défaire sans raison
+
+| Décision | Pourquoi |
+|---|---|
+| Deux apps Firebase dans le navigateur (`guest` et `account`) | Se connecter ou se déconnecter ne doit pas changer l'identité qui vote. |
+| Bulletin, nom et lien écrits d'un bloc | Deux personnes ne peuvent pas prendre le même nom. |
+| Classement visible après avoir voté, ou à la clôture | Vaut aussi pour l'organisateur : personne n'est influencé. |
+| Vote non modifiable après création | Changer les choix fausserait les bulletins reçus. |
+| Condorcet, puis Schulze en cas de cycle | Le choix qui bat tous les autres gagne toujours. Les égalités restent affichées comme telles. |
+| Fête lisible par son organisateur seul | Surprises, montants et régimes alimentaires sont privés. |
+| URL avec `#` | GitHub Pages ne redirige pas les URL profondes. |
+| E-mail vérifié pour créer une fête ou un vote | Évite les comptes irrécupérables et les adresses des autres. |
+
+## Pièges connus
+
+**Firebase**
+- **Les règles ne se déploient pas toutes seules.** Modifier `database.rules.json` ne change rien tant que Seb ne l'a pas collé dans la console.
+- Tout nouveau champ doit être ajouté aux règles, sinon l'écriture est refusée (`$other: false`).
+- `undefined` est refusé : ne pas envoyer la clé, ou envoyer `null` pour effacer.
+- Sans réseau, une écriture **n'échoue pas**, elle attend. D'où `useAction()` et le brouillon du vote (`draft.ts`).
+- Supprimer des données coupe les écoutes en cours avec une erreur de permission : ce n'est pas forcément une panne (voir `watchBallots`).
+- Une écriture refusée ne dit pas pourquoi : retrouver la raison avant d'afficher un message (voir `explainRefusal`).
+- `onValue` peut répondre immédiatement depuis son cache : mettre `{ immediate: true }` sur les `watch` qui en dépendent.
+
+**Interface**
+- Un double appui tombe sur l'écran suivant : `DuelBoard` ignore les appuis pendant 350 ms.
+- Dans `App.vue`, la `key` du `RouterView` utilise l'`id` de la route pour ne pas recharger la fête à chaque rubrique.
+
+**Déploiement**
+- L'erreur `No artifacts named "github-pages"` est un raté de GitHub : lancer **Actions > Déploiement > Run workflow**, pas « Re-run jobs ».
+
+## Avant d'ouvrir une PR
+
+1. `npm test` et `npm run build` passent.
+2. Tout nouveau calcul a ses tests, cas limites compris : personne, zéro, indécis, prix manquant.
+3. Parcours essayé dans un navigateur, à 320 px et sur grand écran.
+4. Si les règles changent : vérifier aussi ce qui doit être **refusé** (anonyme, autre compte, champ inconnu).
+5. Fonctionnement sans réseau, au rechargement et dans deux onglets.
+6. Ce fichier et le README sont à jour.
+
+Les parcours complets ont été testés avec un Firebase simulé (Playwright, et `targaryen` pour les règles). Ces scripts **ne sont pas dans le repo**.
+
+## Limites connues, acceptées
+
+- Un vote par navigateur : on peut revoter en navigation privée s'il reste un nom libre, ou voter à la place d'un autre.
+- Changer de navigateur (Messenger puis Safari, par exemple) fait perdre la reconnaissance du votant.
+- On ne peut pas annuler un seul bulletin.
+- À deux ou trois votants, on peut deviner les bulletins. L'organisateur du projet Firebase peut les relier aux noms.
+- L'e-mail de confirmation est celui de Firebase, peu personnalisable.
+
+## Pistes pour la suite
+
+Rien n'est décidé. Dans l'ordre conseillé :
+1. **Lien d'invitation :** chacun répond et indique son régime lui-même.
+2. **Qui ramène quoi**, et calcul des quantités.
+3. **Rétroplanning** selon la date, et liste des oublis classiques.
+4. **Démarchage :** demandes de devis prêtes à envoyer, comparaison au prix par personne.
+5. **Documents :** devis signés, factures.
+6. **Paiement :** d'abord un lien de cagnotte, un prestataire intégré seulement si c'est réclamé.
+7. **Jeux :** points, défis, équipes.
+
+Côté style : révélation du podium, affiche du résultat à partager, thème par fête.
+
+**Serveur :** Firebase suffit jusqu'au point 4. Pour les documents, les paiements et les relances automatiques, envisager Symfony et PostgreSQL en gardant le front Vue.
+
+## Tenir ce fichier à jour
+
+À faire **dans la même PR** que le changement :
+- fonction livrée, abandonnée ou commencée : « État du projet » et « Pistes » ;
+- choix qui pourrait surprendre plus tard : « Décisions », avec sa raison ;
+- bug qui a fait perdre du temps : « Pièges connus » ;
+- correction de Seb sur la manière de faire : la section concernée, pour ne pas la refaire.
+
+Corriger ou supprimer ce qui est devenu faux plutôt qu'empiler. Ce qui se lit facilement dans le code n'a rien à faire ici. Rester sous 200 lignes.

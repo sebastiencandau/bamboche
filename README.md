@@ -1,11 +1,13 @@
 # Bamboche
 
-Organisation de fêtes entre amis. Premier module : le vote Condorcet.
+Organise une fête de l'idée au budget, et fais voter les invités.
+
+Contexte, conventions et décisions du projet : [CLAUDE.md](CLAUDE.md).
 
 ```sh
 npm install
 npm run dev     # développement
-npm test        # tests du dépouillement
+npm test        # tests des calculs
 npm run build   # types + build dans dist/
 ```
 
@@ -26,7 +28,7 @@ Ajouter un module : créer `features/<module>/` avec son `routes.ts`, puis l'ajo
 
 ## Firebase
 
-- Authentication : activer **Anonyme** (participants) et **Adresse e-mail/Mot de passe** (organisateurs, e-mail à confirmer avant de créer un vote).
+- Authentication : activer **Anonyme** (participants) et **Adresse e-mail/Mot de passe** (organisateurs, e-mail à confirmer avant de créer une fête ou un vote).
 - Realtime Database > Règles : coller `database.rules.json` à chaque modification.
 
 Les deux identités coexistent dans le navigateur (`core/firebase.ts`) : un organisateur vote lui aussi anonymement.

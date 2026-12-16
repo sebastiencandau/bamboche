@@ -105,7 +105,8 @@ _Mis à jour le 16 décembre 2026._
 
 **Déploiement**
 - L'app s'appelait Bamboche. L'identifiant Firebase `bamboche-1362a` garde l'ancien nom et **ne doit pas être renommé** dans le code : il ne peut pas changer.
-- L'erreur `No artifacts named "github-pages"` est un raté de GitHub : lancer **Actions > Déploiement > Run workflow**, pas « Re-run jobs ».
+- **Page blanche et run « pages build and deployment »** dans Actions : Settings > Pages > Source est repassé sur « Deploy from a branch », qui publie le code source brut. Remettre **GitHub Actions**.
+- Erreur `No artifacts named "github-pages"` : raté de GitHub. Relancer avec « Re-run **failed** jobs », jamais « Re-run all jobs » (le site serait envoyé deux fois).
 
 ## Avant d'ouvrir une PR
 

@@ -16,8 +16,6 @@ export interface Ranked {
 export interface Tally {
   wins: number[][]; // wins[i][j] = voix préférant i à j
   ranking: Ranked[];
-  /** Des choix se battent en rond : quelqu'un est classé devant un choix qui le bat. */
-  circular: boolean;
 }
 
 /** Ce qui sépare un choix du suivant au classement, vu depuis celui du dessus. */
@@ -59,8 +57,7 @@ export function rankFrom(wins: number[][]): Tally {
     }))
     .sort((a, b) => a.rank - b.rank || a.choice - b.choice);
 
-  const circular = ranking.some((high, i) => ranking.slice(i + 1).some(low => wins[low.choice]![high.choice]! > wins[high.choice]![low.choice]!));
-  return { wins, ranking, circular };
+  return { wins, ranking };
 }
 
 /** Un écart entre chaque choix et le suivant : c'est ce qui explique l'ordre, pas le nombre de duels gagnés. */

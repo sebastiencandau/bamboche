@@ -9,13 +9,11 @@ describe('tally', () => {
   it('élit le choix qui bat tous les autres, même sans majorité de premières places', () => {
     const ballots = [[0, 1, 2], [0, 1, 2], [2, 1, 0], [2, 1, 0], [1, 0, 2]].map(ballot);
     const result = tally(3, ballots);
-    expect(result.circular).toBe(false);
     expect(result.ranking[0]).toEqual({ choice: 1, rank: 1, won: 2, lost: 0 });
   });
 
   it('met ex æquo un cycle parfait', () => {
     const result = tally(3, [[0, 1, 2], [1, 2, 0], [2, 0, 1]].map(ballot));
-    expect(result.circular).toBe(true);
     expect(result.ranking.map(r => r.rank)).toEqual([1, 1, 1]);
   });
 
@@ -46,7 +44,6 @@ describe('gapsOf', () => {
   it("explique l'ordre par le duel avec le suivant", () => {
     const result = rankFrom(real);
     expect(result.ranking.map(r => [r.choice, r.rank, r.won, r.lost])).toEqual([[0, 1, 3, 0], [1, 2, 4, 1], [2, 3, 2, 1], [3, 4, 1, 3], [4, 5, 0, 2], [5, 5, 0, 3]]);
-    expect(result.circular).toBe(false);
     expect(gapsOf(result)).toEqual([
       { votes: 3, against: 1, kind: 'won' },
       { votes: 4, against: 0, kind: 'won' },
@@ -59,7 +56,6 @@ describe('gapsOf', () => {
   it('avoue quand un choix est devant malgré un duel perdu', () => {
     // 0 bat 1 (6-3), 1 bat 2 (7-2), 2 bat 0 (5-4)
     const result = rankFrom([[0, 6, 4], [3, 0, 7], [5, 2, 0]]);
-    expect(result.circular).toBe(true);
     expect(result.ranking[0]).toMatchObject({ choice: 0, lost: 1 });
     expect(gapsOf(result).map(gap => gap.kind)).toEqual(['won', 'won']);
   });

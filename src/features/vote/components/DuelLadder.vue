@@ -43,10 +43,6 @@ function explain(gap: Gap, next: string) {
         </p>
       </li>
     </ol>
-    <p v-if="tally.circular" class="circle">
-      Ici, des choix se battent en rond, comme à pierre-feuille-ciseaux. Dans ce cas, les victoires les plus larges
-      pèsent plus lourd.
-    </p>
   </section>
 </template>
 
@@ -87,6 +83,4 @@ ol { margin: 0; padding: 0; list-style: none; }
   .reversed { background: $tomato-dark; }
   span { min-width: 0; @include long-words; }
 }
-
-.circle { margin: 16px 0 0; }
 </style>

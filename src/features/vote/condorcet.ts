@@ -8,14 +8,21 @@ export type Answer = '0' | '1' | '2';
 
 export interface Ranked {
   choice: number; // index du choix
-  duelsWon: number;
   rank: number; // les ex æquo partagent le même rang
+  won: number; // duels gagnés
+  lost: number; // duels perdus
 }
 
 export interface Tally {
   wins: number[][]; // wins[i][j] = voix préférant i à j
   ranking: Ranked[];
-  hasCondorcetWinner: boolean;
+}
+
+/** Ce qui sépare un choix du suivant au classement, vu depuis celui du dessus. */
+export interface Gap {
+  votes: number;
+  against: number;
+  kind: 'won' | 'draw' | 'level' | 'reversed'; // gagné, égalité départagée, même rang, perdu mais devant quand même
 }
 
 export function pairsOf(n: number): [number, number][] {
@@ -34,17 +41,34 @@ export function tally(n: number, ballots: string[]): Tally {
     });
   }
 
+  return rankFrom(wins);
+}
+
+/** Classe les choix à partir des duels seuls. */
+export function rankFrom(wins: number[][]): Tally {
   const paths = schulzePaths(wins);
   const scores = paths.map((_, i) => victories(paths, i));
   const ranking = wins
     .map((_, choice) => ({
       choice,
-      duelsWon: victories(wins, choice),
       rank: 1 + scores.filter(score => score > scores[choice]!).length,
+      won: victories(wins, choice),
+      lost: wins.filter((row, j) => row[choice]! > wins[choice]![j]!).length,
     }))
     .sort((a, b) => a.rank - b.rank || a.choice - b.choice);
 
-  return { wins, ranking, hasCondorcetWinner: ranking.some(r => r.duelsWon === n - 1) };
+  return { wins, ranking };
+}
+
+/** Un écart entre chaque choix et le suivant : c'est ce qui explique l'ordre, pas le nombre de duels gagnés. */
+export function gapsOf({ wins, ranking }: Tally): Gap[] {
+  return ranking.slice(1).map((low, i) => {
+    const high = ranking[i]!;
+    const votes = wins[high.choice]![low.choice]!;
+    const against = wins[low.choice]![high.choice]!;
+    const kind = high.rank === low.rank ? 'level' : votes > against ? 'won' : votes === against ? 'draw' : 'reversed';
+    return { votes, against, kind };
+  });
 }
 
 /** Schulze : garde le vainqueur de Condorcet en tête et départage les cycles (A > B > C > A). */

@@ -73,6 +73,7 @@ _Mis à jour le 16 décembre 2026._
 | Classement visible après avoir voté, ou à la clôture | Vaut aussi pour l'organisateur : personne n'est influencé. |
 | Vote non modifiable après création | Changer les choix fausserait les bulletins reçus. |
 | Condorcet, puis Schulze en cas de cycle | Le choix qui bat tous les autres gagne toujours. Les égalités restent affichées comme telles. |
+| Résultat montré en escalier (duel avec le suivant), jamais en nombre de duels gagnés | Le premier peut gagner moins de duels que le deuxième tout en le battant : un compteur fait croire à une erreur. |
 | Fête lisible par son organisateur seul | Surprises, montants et régimes alimentaires sont privés. |
 | L'hôte arbitre les jeux, pas un serveur | Firebase est déjà en temps réel. Un hôte bricoleur pourrait voir les cartes : accepté entre amis. |
 | Pyramide : chrono pour viser, jamais pour répondre | Le débat « menteur ou pas » est le cœur du jeu. |

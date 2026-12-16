@@ -2,9 +2,10 @@
 import { computed, onMounted, ref } from 'vue';
 import { buzz } from '@/shared/buzz';
 import { useTapGuard } from '@/shared/useTapGuard';
-import GameScreen from '../GameScreen.vue';
-import PlayingCard from '../PlayingCard.vue';
-import { groupStatus, nameIn, penalty, scoreOf } from '../wording';
+import GameScreen from '../../components/GameScreen.vue';
+import PlayingCard from '../../components/PlayingCard.vue';
+import { nameIn, penalty, scoreOf } from '../../wording';
+import { groupStatus } from '../wording';
 import type { PhaseEmits, PhaseProps } from './props';
 
 const SUSPENSE_MS = 1200;

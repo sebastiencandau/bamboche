@@ -184,9 +184,15 @@
       "$gameId": {
         ".read": "auth != null",
         ".write": "auth != null && auth.provider !== 'anonymous' && ((!data.exists() && auth.token.email_verified === true && newData.child('owner').val() === auth.uid) || data.child('owner').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['owner', 'mode', 'unit', 'rows', 'step', 'createdAt'])",
+        ".validate": "newData.hasChildren(['owner', 'step', 'createdAt'])",
         "owner": {
           ".validate": "newData.val() === auth.uid"
+        },
+        "kind": {
+          ".validate": "newData.isString() && newData.val().matches(/^(pyramid|purple)$/)"
+        },
+        "settings": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
         },
         "mode": {
           ".validate": "newData.isString() && newData.val().matches(/^(slow|fast)$/)"

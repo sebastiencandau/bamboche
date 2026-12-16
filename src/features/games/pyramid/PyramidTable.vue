@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { type Component, computed, shallowRef, watch } from 'vue';
-import { buzz } from '@/shared/buzz';
-import { useAction } from '@/shared/useAction';
-import { sendMove, watchMyHand, watchMyMove } from '../game.service';
-import HostPanel from './HostPanel.vue';
+import { computed } from 'vue';
+import GameTable, { type Tone } from '../components/GameTable.vue';
+import { listOf, nameIn } from '../wording';
 import AcceptedPhase from './phases/AcceptedPhase.vue';
 import AnswerPhase from './phases/AnswerPhase.vue';
 import BimPhase from './phases/BimPhase.vue';
@@ -14,76 +12,32 @@ import RecapPhase from './phases/RecapPhase.vue';
 import RecitePhase from './phases/RecitePhase.vue';
 import ShowPhase from './phases/ShowPhase.vue';
 import VerdictPhase from './phases/VerdictPhase.vue';
-import type { Phase, View } from './pyramid';
+import { pyramid, type View } from './pyramid';
 
 const props = defineProps<{ id: string; view: View; me: string; hosting: boolean }>();
 
-const SCREENS: Record<Phase, Component> = {
+const SCREENS = {
   memorize: MemorizePhase, choose: ChoosePhase, bim: BimPhase, answer: AnswerPhase, accepted: AcceptedPhase,
   show: ShowPhase, verdict: VerdictPhase, recap: RecapPhase, recite: RecitePhase, final: FinalPhase,
 };
-const TONES: Partial<Record<Phase, string>> = { bim: 'hit', answer: 'hit', accepted: 'hit', show: 'court', verdict: 'court' };
+const TONES: Record<string, Tone> = { bim: 'hit', answer: 'hit', accepted: 'hit', show: 'court', verdict: 'court' };
 
-/** Un téléphone qui n'a pas rejoint la table regarde la partie, sur une télé par exemple. */
-const playing = computed(() => props.view.players.some(player => player.id === props.me));
+const main = computed(() => {
+  if (props.view.phase !== 'recap') return undefined;
+  return props.view.position + 1 < props.view.rows.flat().length ? 'Carte suivante' : 'Dernière épreuve';
+});
 
-const move = shallowRef<string>();
-watch(() => props.view.step, (step, _, onCleanup) => {
-  move.value = undefined;
-  if (playing.value) onCleanup(watchMyMove(props.id, step, value => (move.value = value)));
-}, { immediate: true });
-
-const hand = shallowRef<number[]>([]);
-watch(() => props.view.phase === 'memorize' && playing.value, (visible, _, onCleanup) => {
-  hand.value = [];
-  if (visible) onCleanup(watchMyHand(props.id, value => (hand.value = value)));
-}, { immediate: true });
-
-const { message, run } = useAction();
-async function play(value: string) {
-  const { step } = props.view;
-  buzz(15);
-  const sent = await run(() => sendMove(props.id, step, value), 'Coup non enregistré. Réessaie.');
-  if (!sent && props.view.step !== step) message.value = ''; // l'écran a changé entre-temps : trop tard, rien à refaire
-}
+const skip = computed(() => {
+  const { phase, target, accused, shown } = props.view;
+  const name = nameIn(props.view);
+  if (phase === 'memorize' || phase === 'choose' || phase === 'recite') return 'Ne plus attendre';
+  if (phase === 'answer' && target !== props.me) return `Passer : ${name(target)} accepte`;
+  if (phase === 'show') return `Passer : ${listOf(accused.filter(id => !shown.includes(id)).map(name))} ne montre rien`;
+  if (phase === 'verdict' && target !== props.me) return 'Continuer à sa place';
+  return undefined;
+});
 </script>
 
 <template>
-  <div class="table" :class="TONES[view.phase]">
-    <div class="backdrop" />
-    <component
-      :is="SCREENS[view.phase]"
-      :key="view.step"
-      :view="view"
-      :me="playing ? me : undefined"
-      :move="move"
-      :hand="hand"
-      :hosting="hosting"
-      @play="play"
-    />
-    <p v-if="message" class="warning" role="alert">{{ message }}</p>
-    <HostPanel v-if="hosting" :id="id" :view="view" :me="me" />
-  </div>
+  <GameTable v-bind="props" :rules="pyramid" :screens="SCREENS" :tones="TONES" :with-hand="view.phase === 'memorize'" :main="main" :skip="skip" />
 </template>
-
-<style scoped lang="scss">
-.table {
-  --ground: #{$sun};
-
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(100%, 560px);
-  min-height: calc(100svh - 30px);
-  margin: 0 auto;
-
-  &.hit { --ground: #{$tomato}; color: $paper; }
-  &.court { --ground: #{$ink}; color: $paper; }
-}
-
-.backdrop { position: fixed; inset: 0; z-index: -1; background: var(--ground); transition: background-color 0.25s; }
-.warning { margin: 0; font-weight: 700; text-align: center; }
-
-// Les boutons restent lisibles sur le fond sombre des accusations.
-.court :deep(.btn:not(.light)) { background: $sun; color: $ink; }
-</style>

@@ -3,29 +3,44 @@ import {
 } from 'firebase/database';
 import { accountDb, guestDb } from '@/core/firebase';
 import { fail, uid } from '@/core/session';
-import { type Game, type Moves, type Player, type Settings, type View, viewOf } from './pyramid/pyramid';
+import type { BaseGame, BaseView, GameRules, Moves, Player } from './common';
+
+export type Kind = 'pyramid' | 'purple';
+export type Settings = Record<string, string | number>;
 
 /** Une table de jeu, ouverte par un organisateur. */
 export interface Table {
   id: string;
   owner: string;
   createdAt: number;
+  kind: Kind;
   settings: Settings;
-  view?: View; // absent tant que la partie n'a pas commencé
+  view?: BaseView; // absent tant que la partie n'a pas commencé
 }
 
 /** Forme en base. `state` est du JSON : Firebase effacerait les listes vides et les `null`. */
-interface StoredTable extends Settings {
+interface StoredTable {
   owner: string;
   createdAt: number;
   step: string;
+  kind?: Kind;
+  settings?: string;
   state?: string;
+  // Tables de Pyramide ouvertes avant l'arrivée des autres jeux
+  mode?: string;
+  unit?: string;
+  rows?: number;
 }
 
 type Unsubscribe = () => void;
 
-const toTable = (id: string, { owner, createdAt, mode, unit, rows, state }: StoredTable): Table => ({
-  id, owner, createdAt, settings: { mode, unit, rows }, view: state ? JSON.parse(state) : undefined,
+const toTable = (id: string, stored: StoredTable): Table => ({
+  id,
+  owner: stored.owner,
+  createdAt: stored.createdAt,
+  kind: stored.kind ?? 'pyramid',
+  settings: stored.settings ? JSON.parse(stored.settings) : { mode: stored.mode, unit: stored.unit, rows: stored.rows },
+  view: stored.state ? JSON.parse(stored.state) : undefined,
 });
 
 // ── Horloge commune ──────────────────────────────────────────────────────────
@@ -70,33 +85,34 @@ export const watchMyTables = (owner: string, next: (tables: Table[]) => void, lo
     lost,
   );
 
-export async function createTable(owner: string, settings: Settings) {
+export async function createTable(owner: string, kind: Kind, settings: Settings) {
   const id = push(ref(accountDb, 'games')).key!;
-  await set(ref(accountDb, `games/${id}`), { owner, ...settings, step: '0', createdAt: serverTimestamp() });
+  await set(ref(accountDb, `games/${id}`), {
+    owner, kind, settings: JSON.stringify(settings), step: '0', createdAt: serverTimestamp(),
+  });
   return id;
 }
 
-export const updateSettings = (id: string, settings: Partial<Settings>) => update(ref(accountDb, `games/${id}`), settings);
+export const updateSettings = (id: string, settings: Settings) => set(ref(accountDb, `games/${id}/settings`), JSON.stringify(settings));
 export const removePlayer = (id: string, player: string) => remove(ref(accountDb, `gamePlayers/${id}/${player}`));
 
 /** La partie complète, que seul l'hôte peut lire. Elle survit à un rechargement de son téléphone. */
-export const watchGame = (id: string, next: (game: Game | null) => void, lost: (error: Error) => void): Unsubscribe =>
+export const watchGame = <Game extends BaseGame>(id: string, next: (game: Game | null) => void, lost: (error: Error) => void): Unsubscribe =>
   onValue(ref(accountDb, `gameSecrets/${id}`), snapshot => next(snapshot.exists() ? JSON.parse(snapshot.val()) : null), lost);
 
 export const watchMoves = (id: string, step: number, next: (moves: Moves) => void, lost: (error: Error) => void): Unsubscribe =>
   onValue(ref(accountDb, `gameMoves/${id}/${step}`), snapshot => next(snapshot.val() ?? {}), lost);
 
 /** Écriture atomique : la partie secrète et ce que voit la table avancent ensemble. */
-export const publish = (id: string, game: Game) =>
-  update(ref(accountDb), {
+export const publish = <Game extends BaseGame>(id: string, game: Game, rules: GameRules<Game, any>) => {
+  const hands = rules.handsOf?.(game);
+  return update(ref(accountDb), {
     [`games/${id}/step`]: String(game.step),
-    [`games/${id}/state`]: JSON.stringify(viewOf(game)),
+    [`games/${id}/state`]: JSON.stringify(rules.viewOf(game)),
     [`gameSecrets/${id}`]: JSON.stringify(game),
-    // Les mains ne sont lisibles que le temps de les retenir.
-    [`gameHands/${id}`]: game.phase === 'memorize'
-      ? Object.fromEntries(Object.entries(game.hands).map(([player, hand]) => [player, hand.join(',')]))
-      : null,
+    [`gameHands/${id}`]: hands ? Object.fromEntries(Object.entries(hands).map(([player, hand]) => [player, hand.join(',')])) : null,
   });
+};
 
 /** Ramène tout le monde à l'accueil de la table, avec les mêmes joueurs. */
 export const resetTable = (id: string) =>

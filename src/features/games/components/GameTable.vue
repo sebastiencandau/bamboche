@@ -1,0 +1,94 @@
+<script setup lang="ts">
+/** La scène commune à tous les jeux : l'écran du moment, l'envoi des coups et les commandes de l'hôte. */
+import { type Component, computed, ref, shallowRef, watch } from 'vue';
+import { buzz } from '@/shared/buzz';
+import { useAction } from '@/shared/useAction';
+import type { BaseView, GameRules } from '../common';
+import { sendMove, watchMyHand, watchMyMove } from '../game.service';
+import HostPanel from './HostPanel.vue';
+
+export type Tone = 'calm' | 'hit' | 'court' | 'purple';
+
+const props = defineProps<{
+  id: string;
+  view: BaseView;
+  me: string;
+  hosting: boolean;
+  rules: GameRules<any, any>;
+  screens: Record<string, Component>;
+  tones?: Record<string, Tone>;
+  withHand?: boolean; // ma main est lisible pendant cet écran
+  main?: string;
+  skip?: string;
+  canEnd?: boolean;
+}>();
+
+/** Un téléphone qui n'a pas rejoint la table regarde la partie, sur une télé par exemple. */
+const playing = computed(() => props.view.players.some(player => player.id === props.me));
+
+const move = shallowRef<string>();
+const tone = ref<Tone>(); // un écran peut changer d'ambiance en cours de route
+watch(() => props.view.step, (step, _, onCleanup) => {
+  move.value = tone.value = undefined;
+  if (playing.value) onCleanup(watchMyMove(props.id, step, value => (move.value = value)));
+}, { immediate: true });
+
+const hand = shallowRef<number[]>([]);
+watch(() => props.withHand && playing.value, (visible, _, onCleanup) => {
+  hand.value = [];
+  if (visible) onCleanup(watchMyHand(props.id, value => (hand.value = value)));
+}, { immediate: true });
+
+const { message, run } = useAction();
+async function play(value: string) {
+  const { step } = props.view;
+  buzz(15);
+  const sent = await run(() => sendMove(props.id, step, value), 'Coup non enregistré. Réessaie.');
+  if (!sent && props.view.step !== step) message.value = ''; // l'écran a changé entre-temps : trop tard, rien à refaire
+}
+</script>
+
+<template>
+  <div class="table" :class="tone ?? tones?.[view.phase]">
+    <div class="backdrop" />
+    <component
+      :is="screens[view.phase]"
+      :key="view.step"
+      :view="view"
+      :me="playing ? me : undefined"
+      :move="move"
+      :hand="hand"
+      :hosting="hosting"
+      @play="play"
+      @tone="(value: Tone) => (tone = value)"
+    />
+    <p v-if="message" class="warning" role="alert">{{ message }}</p>
+    <HostPanel
+      v-if="hosting" :id="id" :rules="rules" :step="view.step" :over="view.phase === 'final'"
+      :main="main" :skip="skip" :can-end="canEnd"
+    />
+  </div>
+</template>
+
+<style scoped lang="scss">
+.table {
+  --ground: #{$sun};
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 560px);
+  min-height: calc(100svh - 30px);
+  margin: 0 auto;
+
+  &.hit { --ground: #{$tomato}; color: $paper; }
+  &.court { --ground: #{$ink}; color: $paper; }
+  &.purple { --ground: #{$purple}; color: $paper; }
+}
+
+.backdrop { position: fixed; inset: 0; z-index: -1; background: var(--ground); transition: background-color 0.25s; }
+.warning { margin: 0; font-weight: 700; text-align: center; }
+
+// Les boutons restent lisibles sur le fond sombre des accusations.
+.court :deep(.btn:not(.light)) { background: $sun; color: $ink; }
+</style>

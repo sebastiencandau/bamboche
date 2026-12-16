@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { suitOf, valueOf } from './pyramid';
-import { FACES, SUITS } from './wording';
+import { FACES, isRed, SUITS, suitOf, valueOf } from '../cards';
 
 /** Une carte, de dos tant que `card` est absente ou que `up` est faux. Sa taille suit la variable CSS `--w`. */
 const props = defineProps<{ card?: number | null; up?: boolean }>();
 
 const face = computed(() => (props.card === undefined || props.card === null ? undefined : {
-  value: FACES[valueOf(props.card)], suit: SUITS[suitOf(props.card)], red: [1, 2].includes(suitOf(props.card)),
+  value: FACES[valueOf(props.card)], suit: SUITS[suitOf(props.card)], red: isRed(props.card),
 }));
 </script>
 

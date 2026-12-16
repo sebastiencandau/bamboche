@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useTapGuard } from '@/shared/useTapGuard';
-import GameScreen from '../GameScreen.vue';
-import PlayingCard from '../PlayingCard.vue';
+import GameScreen from '../../components/GameScreen.vue';
+import PlayingCard from '../../components/PlayingCard.vue';
+import { FACES } from '../../cards';
+import { penalty, scoreOf } from '../../wording';
 import { HAND } from '../pyramid';
-import { FACES, penalty, scoreOf } from '../wording';
 import type { PhaseEmits, PhaseProps } from './props';
 
 defineProps<PhaseProps>();

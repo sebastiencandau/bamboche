@@ -7,8 +7,8 @@ Structure du code, données Firebase et commandes : @README.md
 _Mis à jour le 16 décembre 2026._
 
 - **En ligne :** https://sebastiencandau.github.io/bamboche/
-- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeu de la Pyramide à plusieurs.
-- **Validé** par Seb sur un cas réel : la fête et son budget. La Pyramide reste à essayer avec de vrais joueurs.
+- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeux à plusieurs (la Pyramide, le Purple).
+- **Validé** par Seb sur un cas réel : la fête et son budget. Les jeux restent à essayer avec de vrais joueurs.
 
 ## Le produit
 
@@ -43,10 +43,11 @@ _Mis à jour le 16 décembre 2026._
 
 **Organisation**
 - Un module = un dossier dans `features/`, avec ses routes. Ce qui sert à plusieurs modules va dans `shared/`.
-- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `pyramid.ts`. Un composant affiche, il ne calcule pas.
+- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `pyramid.ts`, `purple.ts`. Un composant affiche, il ne calcule pas.
 - **Firebase uniquement dans** `*.service.ts`, `account.ts` et `core/`. Jamais d'import `firebase/*` dans un composant.
 - Dans une fête, les rubriques utilisent `useParty()` (`context.ts`) : elles lisent `party` et `budget`, et écrivent avec `save({ 'guests/abc/paid': true })`.
-- **Jeux :** les règles sont une fonction pure (`advance` dans `pyramid.ts`) qui tourne sur le téléphone de l'hôte (`useHost.ts`). Les joueurs envoient des coups et n'affichent que `viewOf`, sans calculer. Un écran = un fichier dans `phases/`.
+- **Jeux :** les règles sont des fonctions pures (`GameRules` dans `common.ts`) qui tournent sur le téléphone de l'hôte (`useHost.ts`). Les joueurs envoient des coups et n'affichent que `viewOf`, sans calculer. Un écran = un fichier dans `phases/`.
+- **Ajouter un jeu :** un dossier avec ses règles, ses écrans et son guide, une entrée dans `catalog.ts`, son nom dans `Kind` et dans les règles Firebase. Table, QR code, cartes, hôte et scores sont déjà là.
 - `useAction()` pour toute action réseau : bouton occupé, message d'échec, alerte si le réseau ne répond pas.
 
 **Style**
@@ -76,6 +77,9 @@ _Mis à jour le 16 décembre 2026._
 | L'hôte arbitre les jeux, pas un serveur | Firebase est déjà en temps réel. Un hôte bricoleur pourrait voir les cartes : accepté entre amis. |
 | Pyramide : chrono pour viser, jamais pour répondre | Le débat « menteur ou pas » est le cœur du jeu. |
 | Pyramide : la cible relance après un verdict, l'hôte retourne les cartes | Un seul joueur fait avancer tout le monde. L'hôte peut toujours passer un absent. |
+| Purple : on compte les cartes posées, pas les bonnes réponses | Purple en pose deux, c'est tout son intérêt. |
+| Purple : les tours s'égalisent, même quand on choisit le suivant | Personne n'est oublié ni acharné toute la soirée. |
+| Les jeux se jouent sans télé | Tout s'affiche sur chaque téléphone. Ouvrir le lien sans prénom sert à regarder. |
 | URL avec `#` | GitHub Pages ne redirige pas les URL profondes. |
 | E-mail vérifié pour créer une fête ou un vote | Évite les comptes irrécupérables et les adresses des autres. |
 
@@ -93,6 +97,7 @@ _Mis à jour le 16 décembre 2026._
 - `onValue` peut répondre immédiatement depuis son cache : mettre `{ immediate: true }` sur les `watch` qui en dépendent.
 
 **Interface**
+- Pendant un suspense, rien à l'écran ne doit différer entre gagné et perdu, même un texte secondaire.
 - Un double appui tombe sur l'écran suivant : `useTapGuard()` ignore les appuis pendant 350 ms.
 - Comparer les heures avec `now()` de `game.service.ts`, pas `Date.now()` : les téléphones ne sont pas à la même heure.
 - Les minuteurs se figent quand l'écran s'éteint : d'où `useWakeLock()` et la reprise au réveil dans `useHost`.
@@ -130,7 +135,7 @@ Rien n'est décidé. Dans l'ordre conseillé :
 4. **Démarchage :** demandes de devis prêtes à envoyer, comparaison au prix par personne.
 5. **Documents :** devis signés, factures.
 6. **Paiement :** d'abord un lien de cagnotte, un prestataire intégré seulement si c'est réclamé.
-7. **Jeux :** d'autres jeux, rattacher une table à une fête, points et défis. Pour la Pyramide, un plafond de pénalités par carte si un joueur se fait acharner dessus.
+7. **Jeux :** le PMU (course des as, mis de côté par Seb), rattacher une table à une fête, points et défis. Pour la Pyramide, un plafond de pénalités par carte si un joueur se fait acharner dessus.
 
 Côté style : révélation du podium, affiche du résultat à partager, thème par fête.
 

@@ -127,7 +127,7 @@ describe('course', () => {
   });
 
   it('note les appuis', () => {
-    expect([0, 25, 50, 90].map(sprintScore)).toEqual([0, 50, 100, 100]);
+    expect([0, 30, 60, 75, 90].map(sprintScore)).toEqual([0, 40, 80, 100, 100]);
   });
 });
 

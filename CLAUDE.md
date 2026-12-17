@@ -4,11 +4,11 @@ Structure du code, données Firebase et commandes : @README.md
 
 ## État du projet
 
-_Mis à jour le 16 décembre 2026._
+_Mis à jour le 17 décembre 2026._
 
 - **En ligne :** https://sebastiencandau.github.io/bambol/
 - **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeux à plusieurs (la Pyramide, le Purple, le PMU).
-- **Validé** par Seb sur un cas réel : la fête et son budget. Les jeux restent à essayer avec de vrais joueurs.
+- **Validé** par Seb sur un cas réel : la fête et son budget. Le PMU essayé à deux téléphones. Les jeux restent à essayer à une vraie tablée.
 
 ## Le produit
 
@@ -80,7 +80,8 @@ _Mis à jour le 16 décembre 2026._
 | Pyramide : la cible relance après un verdict, l'hôte retourne les cartes | Un seul joueur fait avancer tout le monde. L'hôte peut toujours passer un absent. |
 | Purple : on compte les cartes posées, pas les bonnes réponses | Purple en pose deux, c'est tout son intérêt. |
 | Purple : les tours s'égalisent, même quand on choisit le suivant | Personne n'est oublié ni acharné toute la soirée. |
-| PMU : la position est une fonction de l'heure, seuls les écarts entre chevaux passent sur le réseau | Chaque téléphone anime seul, sans saccade. Mon cheval réagit tout de suite chez moi, puis glisse vers la position décidée par l'hôte. |
+| PMU : la position est une fonction de l'heure, seuls les écarts entre chevaux passent sur le réseau | Chaque téléphone anime seul, sans saccade. |
+| PMU : le sprint cache la piste, et les chevaux ne bougent qu'au retour, avec leur score affiché | Essayé avec la course visible pendant les appuis : on ne comprenait pas pourquoi son cheval n'avançait qu'après. Toute nouvelle épreuve doit suivre ce modèle (les haies ont été retirées pour ça). |
 | PMU : tout est figé avant la ligne d'arrivée | L'arrivée est identique sur tous les écrans. |
 | PMU : moyenne de l'écurie, sans les absents | Un cheval populaire n'est pas avantagé, un téléphone en veille ne pénalise personne. |
 | Les jeux se jouent sans télé | Tout s'affiche sur chaque téléphone. Ouvrir le lien sans prénom sert à regarder. |

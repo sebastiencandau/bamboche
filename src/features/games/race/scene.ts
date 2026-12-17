@@ -1,26 +1,17 @@
-/** L'hippodrome : décor, haies, chevaux et poussière. Ne décide de rien, dessine ce qu'on lui donne. */
+/** L'hippodrome : décor, chevaux et poussière. Ne décide de rien, dessine ce qu'on lui donne. */
 import { drawHorse } from './drawHorse';
 import { STABLE } from './horses';
-import { JUMP, SPEED } from './track';
 
 type Ctx = CanvasRenderingContext2D;
 
 export interface Runner {
   x: number;
-  jump: number; // de 0 à 1 pendant un saut, 0 au sol
-  tripping: boolean;
   boosted: boolean;
-}
-
-export interface Hedge {
-  x: number; // là où il faut sauter
-  open: boolean; // ma zone d'appel est encore à jouer
-  down: number[]; // chevaux qui l'ont renversée
+  label?: string; // score du dernier sprint, affiché derrière le cheval
 }
 
 export interface Scene {
   runners: Runner[];
-  hedges: Hedge[];
   finish?: number;
   mine?: number; // mon couloir
   lively: boolean;
@@ -31,13 +22,11 @@ const PAPER = '#fffdf8';
 const SUN = '#ffc933';
 const TOMATO = '#dd3226';
 const GRASS = ['#2f9e5b', '#35a963'];
-const HEDGE = '#145c36';
 const PINK = '#ffb3d1';
 const CROWD = [INK, TOMATO, '#2346d6', PAPER, '#7427c9'];
 const FLAGS = [TOMATO, PAPER, '#2346d6', PINK];
 
 const NOSE = 62; // distance du milieu du cheval à son poitrail
-const HEDGE_AHEAD = 90; // la haie est un peu plus loin que le point d'appel
 const STRIDE = 29;
 
 const mod = (a: number, b: number) => ((a % b) + b) % b;
@@ -126,7 +115,7 @@ export function drawPortrait(ctx: Ctx, horse: number, x: number) {
   stands(ctx, width, sky, x, false);
   turf(ctx, width, sky, height - sky, x, 1);
   rail(ctx, width, sky - 6, x);
-  const scale = Math.min(1.1, height / 126);
+  const scale = Math.min(width / 170, height / 126);
   ctx.save();
   ctx.translate(width / 2 - 6, height - 9);
   shadow(ctx, 0, 0, 56, scale);
@@ -139,14 +128,14 @@ export function createScene(ctx: Ctx) {
   let dust: { x: number; y: number; vx: number; vy: number; left: number; life: number; color: string; size: number }[] = [];
   const between = (low: number, high: number) => low + Math.random() * (high - low);
 
-  return function draw({ runners, hedges, finish, mine, lively }: Scene, seconds: number) {
+  return function draw({ runners, finish, mine, lively }: Scene, seconds: number) {
     const [width, height] = fit(ctx);
     const sky = Math.max(52, Math.min(height * 0.25, 150));
     const lane = (height - sky - 14) / runners.length;
     const scale = Math.max(0.62, Math.min(1.25, lane / 66, width / 400));
     const view = width / scale;
 
-    // Mon cheval reste à gauche pour voir venir les haies, et la ligne d'arrivée arrête la caméra.
+    // Mon cheval reste à gauche pour voir qui est devant, et la ligne d'arrivée arrête la caméra.
     const pack = runners.reduce((sum, runner) => sum + runner.x, 0) / runners.length;
     const focus = mine === undefined ? pack : runners[mine]!.x;
     const limit = view * 0.14;
@@ -179,45 +168,12 @@ export function createScene(ctx: Ctx) {
       }
     }
 
-    if (mine !== undefined) {
-      for (const { x, open } of hedges) {
-        if (!open) continue;
-        const zone = (half: number, color: string) => {
-          ctx.fillStyle = color;
-          ctx.fillRect(toScreen(x + NOSE - half * SPEED), laneTop(mine) + lane * 0.62, 2 * half * SPEED * scale, lane * 0.36);
-        };
-        zone(JUMP.fine, SUN);
-        zone(JUMP.perfect, TOMATO);
-      }
-    }
-
     runners.forEach((runner, i) => {
       const foot = laneTop(i) + lane * 0.93;
       const x = toScreen(runner.x);
       const horse = STABLE[i]!;
 
-      for (const hedge of hedges) {
-        const hx = toScreen(hedge.x + HEDGE_AHEAD + NOSE);
-        if (hx < -60 || hx > width + 60) continue;
-        const tall = lane * 0.5;
-        ctx.save();
-        ctx.translate(hx, foot + 2);
-        if (hedge.down.includes(i)) ctx.rotate(0.9);
-        ctx.fillStyle = HEDGE;
-        ctx.fillRect(-9 * scale, -tall, 18 * scale, tall);
-        ctx.fillStyle = PINK;
-        for (const [a, b] of [[-4, 0.8], [4, 0.6], [-3, 0.35], [5, 0.2]] as const) {
-          ctx.beginPath();
-          ctx.arc(a * scale, -tall * b, 3 * scale, 0, 7);
-          ctx.fill();
-        }
-        ctx.fillStyle = PAPER;
-        ctx.fillRect(-11 * scale, -tall - 3, 22 * scale, 5);
-        ctx.restore();
-      }
-
-      const air = Math.sin(runner.jump * Math.PI) * (runner.tripping ? 10 : 34);
-      shadow(ctx, x, foot, 46 * (1 - air / 90), scale);
+      shadow(ctx, x, foot, 46, scale);
 
       if (runner.boosted) {
         ctx.strokeStyle = PAPER;
@@ -235,12 +191,11 @@ export function createScene(ctx: Ctx) {
 
       ctx.save();
       ctx.translate(x, foot);
-      const pitch = runner.jump ? (runner.jump - 0.5) * 0.7 : runner.tripping ? 0.16 * Math.sin(performance.now() / 70) : 0;
-      drawHorse(ctx, horse, i + 1, { stride: runner.x / STRIDE + i * 1.3, scale, air, pitch, standing: runner.x < 1 });
+      drawHorse(ctx, horse, i + 1, { stride: runner.x / STRIDE + i * 1.3, scale, standing: runner.x < 1 });
       ctx.restore();
 
       if (i === mine) {
-        const y = foot - 112 * scale - air + Math.sin(performance.now() / 160) * 3;
+        const y = foot - 112 * scale + Math.sin(performance.now() / 160) * 3;
         ctx.fillStyle = INK;
         ctx.beginPath();
         ctx.moveTo(x - 9, y);
@@ -267,12 +222,29 @@ export function createScene(ctx: Ctx) {
         ctx.fillText(String(i + 1), edge, y + 1);
       }
 
-      if (lively && !air && Math.random() < seconds * 9) {
+      if (lively && Math.random() < seconds * 9) {
         dust.push({ x: runner.x - 34, y: foot, vx: between(60, 140), vy: between(-50, -15), left: 0.45, life: 0.45, color: '#8fd3a6', size: between(2, 5) });
       }
-      if (runner.tripping && Math.random() < seconds * 40) {
-        dust.push({ x: runner.x + between(-20, 50), y: foot - 10, vx: between(100, 330), vy: between(-190, -60), left: 0.7, life: 0.7, color: Math.random() < 0.5 ? HEDGE : PINK, size: between(2, 5) });
-      }
+    });
+
+    // Par-dessus tous les chevaux, sinon celui du couloir voisin cache le score.
+    runners.forEach((runner, i) => {
+      if (!runner.label) return;
+      ctx.font = '700 15px "Figtree Variable", Figtree, sans-serif';
+      const size = ctx.measureText(runner.label).width + 16;
+      const left = Math.max(6, toScreen(runner.x) - 70 * scale - size);
+      const y = laneTop(i) + lane * 0.93 - 34 * scale;
+      ctx.fillStyle = i === mine ? SUN : PAPER;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(left, y - 12, size, 24);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(runner.label, left + size / 2, y + 1);
     });
 
     rail(ctx, width, height - 12, from * scale * 1.15);

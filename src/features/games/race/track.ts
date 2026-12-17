@@ -6,26 +6,26 @@
  */
 export type Knot = [time: number, gap: number];
 
-export interface Trial {
-  kind: 'sprint' | 'hedge';
-  at: number; // début du sprint, ou instant où il faut sauter
-  scores?: Record<string, number>; // par joueur, de 0 à 100, une fois l'épreuve passée
+export interface Sprint {
+  at: number; // début des appuis
+  scores?: Record<string, number>; // par joueur, de 0 à 100, une fois le sprint jugé
   horses?: number[]; // par cheval, de 0 à 100
-  appliedAt?: number; // quand ses effets commencent à se voir
+  appliedAt?: number; // quand les chevaux se mettent à avancer ou à reculer
 }
 
 export interface Course {
   gaps: Knot[][]; // par cheval : avance ou retard sur le peloton
-  trials: Trial[];
+  sprints: Sprint[];
   finishAt?: number; // connu dans la dernière ligne droite : plus aucun écart ne bouge ensuite
 }
 
 export const SPEED = 320 / 1000;
 export const MAX_GAP = 170;
+/** Le sprint cache la piste : on se prépare, on tape, on lit la moyenne, puis on revient voir le résultat en direct. */
+export const READY_MS = 2500;
 export const SPRINT_MS = 5000;
-export const SETTLE_MS = 2200; // temps que met un écart à se creuser
-/** Dernier instant où un cheval en retard peut encore atteindre la haie. */
-export const HEDGE_MS = 900;
+export const BACK_MS = 900; // piste de nouveau visible avant que les écarts bougent
+export const SETTLE_MS = 2600; // temps que met un écart à se creuser
 
 const LAUNCH_MS = 1500;
 const HOME_STRETCH = 200; // au-delà de l'écart maximal : personne n'arrive avant que les écarts soient figés
@@ -67,14 +67,5 @@ export const positionOf = (course: Course, horse: number, time: number) =>
 export const finishLine = (course: Course) =>
   (course.finishAt === undefined ? undefined : packAt(course, course.finishAt) + HOME_STRETCH);
 
-/** Saut : `late` en millisecondes, négatif si on appuie trop tôt. */
-export const JUMP = { perfect: 90, fine: 220 };
-export const jumpScore = (late: number) => (Math.abs(late) <= JUMP.perfect ? 100 : Math.abs(late) <= JUMP.fine ? 50 : 0);
-
-const TAPS = 40; // 8 appuis par seconde, déjà très rapide
+const TAPS = 50; // 10 appuis par seconde, à deux pouces
 export const sprintScore = (taps: number) => Math.min(100, Math.round((taps / TAPS) * 100));
-
-/** Distance gagnée ou perdue selon la réussite. L'hôte l'applique, et chaque téléphone s'en sert pour réagir sans attendre. */
-export const USUAL_SPRINT = 62;
-export const gainOf = (kind: Trial['kind'], score: number) =>
-  (kind === 'sprint' ? (score - USUAL_SPRINT) * 0.8 : score >= 50 ? (score - 50) * 0.8 : (score - 50) * 1.2);

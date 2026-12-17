@@ -13,6 +13,7 @@ export const partyRoutes: RouteRecordRaw[] = [
       { path: 'invites', name: 'party-guests', component: () => import('./sections/GuestsSection.vue') },
       { path: 'repas', name: 'party-food', component: () => import('./sections/OptionsSection.vue'), props: { category: 'food' } },
       { path: 'budget', name: 'party-budget', component: () => import('./sections/BudgetSection.vue') },
+      { path: 'courses', name: 'party-shopping', component: () => import('./sections/ShoppingSection.vue') },
       { path: 'extras', name: 'party-extras', component: () => import('./sections/OptionsSection.vue'), props: { category: 'extra' } },
     ],
   },

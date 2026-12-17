@@ -20,7 +20,7 @@ src/
   styles/     tokens, base, boutons et formulaires
   features/   un dossier par module, avec ses propres routes
     account/  compte organisateur (e-mail et mot de passe)
-    party/    budget.ts et steps.ts (calculs purs), party.service.ts, une rubrique par case
+    party/    budget.ts, shopping.ts et steps.ts (calculs purs), party.service.ts, une rubrique par case
     games/    catalog.ts (liste des jeux), useHost.ts et game.service.ts (synchro), un dossier par jeu
     vote/     condorcet.ts (calcul pur), poll.service.ts (Firebase), pages et composants
 ```
@@ -35,7 +35,7 @@ Ajouter un module : créer `features/<module>/` avec son `routes.ts`, puis l'ajo
 Les deux identités coexistent dans le navigateur (`core/firebase.ts`) : un organisateur vote lui aussi anonymement.
 
 ```
-parties/$id        la fête : date, invités, pistes, budget (organisateur seul)
+parties/$id        la fête : date, invités, pistes, recettes, courses, budget (organisateur seul)
 polls/$id          le vote, avec son propriétaire
 voted/$id/$index   noms déjà utilisés (public)
 votes/$id/$uid     bulletins (lisibles après avoir voté, ou à la clôture)

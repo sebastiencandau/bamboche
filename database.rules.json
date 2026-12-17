@@ -49,6 +49,12 @@
             "paid": {
               ".validate": "newData.isBoolean()"
             },
+            "eats": {
+              ".validate": "newData.isString() && newData.val().matches(/^(small|big)$/)"
+            },
+            "drinks": {
+              ".validate": "newData.isString() && newData.val().matches(/^(none|small|big)$/)"
+            },
             "$other": {
               ".validate": "false"
             }
@@ -78,6 +84,29 @@
             "link": {
               ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https?:\\/\\//i)"
             },
+            "serves": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000"
+            },
+            "ingredients": {
+              "$ingredient": {
+                ".validate": "newData.hasChildren(['name', 'qty', 'unit'])",
+                "name": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+                },
+                "qty": {
+                  ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+                },
+                "unit": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(g|kg|cl|l|piece|pack)$/)"
+                },
+                "price": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+                },
+                "$other": {
+                  ".validate": "false"
+                }
+              }
+            },
             "$other": {
               ".validate": "false"
             }
@@ -100,6 +129,49 @@
           },
           "food": {
             ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "shopping": {
+          "count": {
+            ".validate": "newData.isString() && newData.val().matches(/^(sure|all)$/)"
+          },
+          "hours": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 72"
+          },
+          "items": {
+            "$item": {
+              ".validate": "newData.hasChildren(['section', 'name'])",
+              "section": {
+                ".validate": "newData.isString() && newData.val().matches(/^(drink|other)$/)"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+              },
+              "price": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+              },
+              "kind": {
+                ".validate": "newData.isString() && newData.val().matches(/^(soft|light|strong)$/)"
+              },
+              "pack": {
+                ".validate": "newData.isString() && newData.val().matches(/^(b150|b100|b75|b70|can|keg)$/)"
+              },
+              "glasses": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "qty": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+              },
+              "per": {
+                ".validate": "newData.isString() && newData.val().matches(/^(total|guest)$/)"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
           },
           "$other": {
             ".validate": "false"

@@ -14,7 +14,7 @@ const props = defineProps<{ category: Category }>();
 const TEXTS = {
   place: { title: 'Lieu', lead: 'Note toutes tes pistes, puis retiens la bonne.', add: 'Ajouter un lieu', placeholder: 'Gîte des Tilleuls', per: 'total' },
   food: { title: 'Repas', lead: 'Balance tes idées, même sans prix. Les invités peuvent trancher par un vote.', add: 'Ajouter une idée', placeholder: 'Raclette géante', per: 'guest' },
-  extra: { title: 'Extras', lead: 'Boissons, sono, déco, ménage… Tout ce qui est ici compte dans le budget.', add: 'Ajouter une dépense', placeholder: 'Boissons', per: 'total' },
+  extra: { title: 'Extras', lead: 'Sono, déco, ménage… Tout ce qui est ici compte dans le budget.', add: 'Ajouter une dépense', placeholder: 'Sono', per: 'total' },
 } as const;
 
 const { party, budget, save } = useParty();

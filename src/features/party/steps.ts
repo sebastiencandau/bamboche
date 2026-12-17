@@ -1,9 +1,10 @@
 import { type Budget, collected } from './budget';
-import { countdown, longDate, money, plural } from './format';
+import { countdown, longDate, money, moneyRange, plural } from './format';
 import { budgetHeadline } from './headline';
 import { chosenOf, daysUntil, guestsOf, optionsOf, type Party, type Votable } from './party';
+import { crowdsOf, listOf, recipePriced, totalOf } from './shopping';
 
-export type Section = 'when' | 'place' | 'guests' | 'budget' | 'food' | 'extras';
+export type Section = 'when' | 'place' | 'guests' | 'budget' | 'food' | 'shopping' | 'extras';
 export type PollState = 'open' | 'closed' | undefined;
 export type PollStates = Record<Votable, PollState>;
 
@@ -27,13 +28,26 @@ function optionTile(party: Party, category: Votable, title: string, invite: stri
   const chosen = chosenOf(party, category);
   const section = category;
   if (chosen) {
-    const price = chosen.price === undefined ? 'prix inconnu' : money(chosen.price) + (chosen.per === 'guest' ? ' par personne' : '');
+    const price = recipePriced(chosen) ? 'courses chiffrées' : chosen.price === undefined ? 'prix inconnu' : money(chosen.price) + (chosen.per === 'guest' ? ' par personne' : '');
     return { section, title, state: chosen.stage === 'confirmed' ? 'done' : 'started', summary: chosen.name, detail: `${STAGES[chosen.stage]}, ${price}` };
   }
   if (!options.length) return { section, title, state: 'empty', summary: invite };
   return {
     section, title, state: 'started', summary: plural(options.length, 'piste'),
     detail: poll === 'open' ? 'vote en cours' : poll === 'closed' ? 'vote terminé, à toi de trancher' : 'rien de retenu',
+  };
+}
+
+function shoppingTile(party: Party): Tile {
+  const { sure, all } = crowdsOf(party);
+  const lines = Object.values(listOf(party, all)).flat();
+  const base = { section: 'shopping', title: 'Courses' } as const;
+  if (!lines.length) return { ...base, state: 'empty', summary: 'Ingrédients, boissons, gobelets…' };
+  const missing = lines.filter(line => line.price === undefined).length;
+  const totals = [sure, all].filter(crowd => crowd.heads).map(crowd => totalOf(Object.values(listOf(party, crowd)).flat()));
+  return {
+    ...base, state: missing ? 'started' : 'done', summary: plural(lines.length, 'article'),
+    detail: missing ? `${plural(missing, 'prix', 'prix')} à trouver` : totals.length ? moneyRange(totals) : undefined,
   };
 }
 
@@ -60,6 +74,7 @@ export function tilesOf(party: Party, budget: Budget, polls: PollStates, today =
         ? { section: 'guests', title: 'Invités', state: 'started', summary: `Environ ${party.estimate}`, detail: 'aucun nom pour le moment' }
         : { section: 'guests', title: 'Invités', state: 'empty', summary: 'Vous serez combien ?' },
     optionTile(party, 'food', 'Repas', 'Note tes premières idées', polls.food),
+    shoppingTile(party),
     {
       section: 'budget', title: 'Budget',
       state: party.share === undefined ? (headline.value ? 'started' : 'empty') : settled && !headline.alert ? 'done' : 'started',
@@ -68,7 +83,7 @@ export function tilesOf(party: Party, budget: Budget, polls: PollStates, today =
     },
     {
       section: 'extras', title: 'Extras', state: extras.length ? 'started' : 'empty',
-      summary: extras.length ? plural(extras.length, 'dépense') : 'Boissons, sono, déco…',
+      summary: extras.length ? plural(extras.length, 'dépense') : 'Sono, déco, ménage…',
       detail: extras.length ? extras.map(extra => extra.name).join(', ') : undefined,
     },
   ];

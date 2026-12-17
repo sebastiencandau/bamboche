@@ -12,6 +12,29 @@ export interface Guest {
   amount?: number; // si pay = fixed
   diet?: string;
   paid?: boolean;
+  eats?: 'small' | 'big'; // absent : comme tout le monde
+  drinks?: 'none' | 'small' | 'big'; // alcool
+}
+
+export type Unit = 'g' | 'kg' | 'cl' | 'l' | 'piece' | 'pack';
+
+export interface Ingredient {
+  name: string;
+  qty: number; // pour le nombre de personnes de la recette
+  unit: Unit;
+  price?: number; // au kilo, au litre ou à la pièce
+}
+
+/** Une boisson, ou n'importe quoi d'autre à acheter. La nourriture, elle, vient de la recette du repas. */
+export interface ShoppingItem {
+  section: 'drink' | 'other';
+  name: string;
+  price?: number; // à l'unité
+  kind?: 'soft' | 'light' | 'strong';
+  pack?: string;
+  glasses?: number; // par personne, si on ne veut pas de l'estimation
+  qty?: number;
+  per?: 'total' | 'guest';
 }
 
 /** Une piste de lieu ou de repas, ou une dépense annexe. */
@@ -23,6 +46,8 @@ export interface Option {
   per: 'total' | 'guest';
   note?: string;
   link?: string;
+  serves?: number; // personnes pour qui la recette est écrite
+  ingredients?: Record<string, Ingredient>;
 }
 
 export interface Party {
@@ -39,6 +64,11 @@ export interface Party {
   /** Piste retenue : la seule de sa catégorie à compter dans le budget. */
   chosen?: Partial<Record<Votable, string>>;
   polls?: Partial<Record<Votable, string>>;
+  shopping?: {
+    count?: 'sure' | 'all';
+    hours?: number;
+    items?: Record<string, ShoppingItem>;
+  };
 }
 
 export type WithId<T> = T & { id: string };

@@ -53,7 +53,7 @@ const create = (kind: Kind) => run(async () => {
   </div>
   <p v-if="message" class="error" role="alert">{{ message }}</p>
   <p v-if="failed" class="error" role="alert">Impossible de charger tes tables. Recharge la page.</p>
-  <TicketList v-else-if="tables" :tickets="tickets(tables)" />
+  <TicketList v-else-if="tables" :tickets="tickets(tables)" :remove="deleteTable" warning="La partie s'arrêtera pour tout le monde." />
 </template>
 
 <style scoped lang="scss">

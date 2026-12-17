@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { fail } from '@/core/session';
 import { account } from '@/features/account/account';
+import BackLink from '@/shared/BackLink.vue';
 import StateMessage from '@/shared/StateMessage.vue';
 import DuelBoard from './components/DuelBoard.vue';
 import ResultsBoard from './components/ResultsBoard.vue';
@@ -92,6 +93,8 @@ watch([taken, voter], () => {
 </script>
 
 <template>
+  <BackLink v-if="poll && poll.owner === account?.uid" :to="{ name: 'manage-poll', params: { id }, query: $route.query }">Gérer ce vote</BackLink>
+
   <StateMessage v-if="poll === null" title="La piste est vide">
     Ce vote n'existe pas ou a été supprimé. Vérifie le lien avec la personne qui te l'a envoyé.
   </StateMessage>
@@ -115,8 +118,4 @@ watch([taken, voter], () => {
       <VoterPicker v-else :poll="poll" :remaining="remaining" :notice="notice" @pick="pick" />
     </template>
   </template>
-
-  <RouterLink v-if="poll && poll.owner === account?.uid" :to="{ name: 'manage-poll', params: { id } }" class="page-link">
-    Gérer ce vote
-  </RouterLink>
 </template>

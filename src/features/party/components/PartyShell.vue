@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Charge la fête et la partage avec ses rubriques. */
 import { computed, onScopeDispose, provide, shallowRef } from 'vue';
+import BackLink from '@/shared/BackLink.vue';
 import StateMessage from '@/shared/StateMessage.vue';
 import { useAction } from '@/shared/useAction';
 import { computeBudget } from '../budget';
@@ -30,9 +31,8 @@ provide(PARTY, {
 
 <template>
   <template v-if="loaded">
-    <RouterLink v-if="$route.name !== 'party'" :to="{ name: 'party', params: { id } }" class="back">
-      <span aria-hidden="true">←</span> {{ loaded.name }}
-    </RouterLink>
+    <BackLink v-if="$route.name === 'party'" :to="{ name: 'my-parties' }">Mes fêtes</BackLink>
+    <BackLink v-else :to="{ name: 'party', params: { id } }">{{ loaded.name }}</BackLink>
     <RouterView />
     <p v-if="message" class="toast" role="alert">{{ message }}</p>
   </template>
@@ -42,14 +42,6 @@ provide(PARTY, {
 </template>
 
 <style scoped lang="scss">
-.back {
-  display: inline-block;
-  margin-bottom: 8px;
-  padding: 10px 0;
-  font-weight: 600;
-  @include long-words;
-}
-
 // Visible où qu'on soit dans la page
 .toast {
   position: fixed;

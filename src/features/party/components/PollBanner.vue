@@ -31,7 +31,7 @@ const query = computed(() => ({ fete: party.value.id, pour: props.category }));
           <button v-for="name in poll.winners.filter(n => names.has(n))" :key="name" class="btn" @click="$emit('choose', name)">Retenir « {{ name }} »</button>
         </template>
         <p v-else class="names">{{ poll.winners.join(', ') }}</p>
-        <RouterLink :to="{ name: 'vote', params: { id: poll.id } }" class="plain">Voir le podium</RouterLink>
+        <RouterLink :to="{ name: 'vote', params: { id: poll.id }, query: { fete: party.id } }" class="plain">Voir le podium</RouterLink>
         <RouterLink v-if="canVote" :to="{ name: 'new-poll', query }" class="plain">Relancer un vote</RouterLink>
       </div>
     </template>

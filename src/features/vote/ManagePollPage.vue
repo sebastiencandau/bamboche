@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import AccountGate from '@/features/account/AccountGate.vue';
+import BackLink from '@/shared/BackLink.vue';
 import ShareLink from '@/shared/ShareLink.vue';
 import StateMessage from '@/shared/StateMessage.vue';
 import { useAction } from '@/shared/useAction';
@@ -28,9 +29,8 @@ function destroy() {
 
 <template>
   <AccountGate v-slot="{ account }">
-    <RouterLink v-if="$route.query.fete" :to="{ name: 'party', params: { id: String($route.query.fete) } }" class="back">
-      <span aria-hidden="true">←</span> Retour à la fête
-    </RouterLink>
+    <BackLink v-if="$route.query.fete" :to="{ name: 'party', params: { id: String($route.query.fete) } }">Retour à la fête</BackLink>
+    <BackLink v-else :to="{ name: 'my-polls' }">Mes votes</BackLink>
     <template v-if="poll && poll.owner === account.uid">
       <h1>{{ poll.question }}</h1>
 
@@ -50,7 +50,7 @@ function destroy() {
       </section>
 
       <div class="actions">
-        <RouterLink :to="{ name: 'vote', params: { id } }" class="btn">{{ poll.open ? 'Voter ou voir le classement' : 'Voir le résultat' }}</RouterLink>
+        <RouterLink :to="{ name: 'vote', params: { id }, query: $route.query }" class="btn">{{ poll.open ? 'Voter ou voir le classement' : 'Voir le résultat' }}</RouterLink>
         <button v-if="poll.open" class="btn-link" :disabled="busy" @click="close">Clore le vote</button>
         <button class="btn-link" :disabled="busy" @click="destroy">Supprimer</button>
       </div>
@@ -64,8 +64,6 @@ function destroy() {
 </template>
 
 <style scoped lang="scss">
-.back { display: block; padding: 10px 0; font-weight: 600; }
-
 .turnout {
   margin-top: 20px;
 

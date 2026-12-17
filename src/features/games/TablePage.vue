@@ -2,6 +2,8 @@
 import { computed, onScopeDispose, onUnmounted, ref, shallowRef } from 'vue';
 import { uid } from '@/core/session';
 import { account } from '@/features/account/account';
+import BackLink from '@/shared/BackLink.vue';
+import SiteHeader from '@/shared/SiteHeader.vue';
 import StateMessage from '@/shared/StateMessage.vue';
 import { useWakeLock } from '@/shared/useWakeLock';
 import { GAMES } from './catalog';
@@ -32,6 +34,12 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <!-- Pas pendant la partie : un appui à côté ferait sortir, et l'hôte bloquerait toute la table. -->
+  <template v-if="!table?.view">
+    <SiteHeader class="top" />
+    <BackLink v-if="hosting" :to="{ name: 'my-tables' }">Jeux</BackLink>
+  </template>
+
   <StateMessage v-if="table === null && closed" title="Partie supprimée">
     L'hôte a supprimé cette partie. Demande-lui le lien de la prochaine.
   </StateMessage>
@@ -43,3 +51,7 @@ onUnmounted(() => {
     <Lobby v-else :table="table" :players="players" :me="me" :hosting="hosting" />
   </template>
 </template>
+
+<style scoped lang="scss">
+.top { margin-bottom: 12px; }
+</style>

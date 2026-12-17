@@ -67,5 +67,5 @@ export const positionOf = (course: Course, horse: number, time: number) =>
 export const finishLine = (course: Course) =>
   (course.finishAt === undefined ? undefined : packAt(course, course.finishAt) + HOME_STRETCH);
 
-const TAPS = 50; // 10 appuis par seconde, à deux pouces
+const TAPS = 75; // 15 appuis par seconde : à 10, les 100 % étaient trop faciles à deux pouces
 export const sprintScore = (taps: number) => Math.min(100, Math.round((taps / TAPS) * 100));

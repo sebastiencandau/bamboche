@@ -7,7 +7,8 @@ import type { Line } from '../shopping';
 const props = defineProps<{ line: Line; removable?: boolean }>();
 defineEmits<{ price: [value: unknown]; remove: [] }>();
 
-const priceLabel = computed(() => ({ kg: 'Prix au kilo', L: 'Prix au litre' })[props.line.unit] ?? 'Prix à l\'unité');
+// « Prix par bouteille » et pas « à l'unité » : à côté des verres par personne, on ne savait plus de quoi on parlait.
+const priceLabel = computed(() => `Prix par ${({ kg: 'kilo', L: 'litre' })[props.line.unit] ?? props.line.unit.split(' ')[0]}`);
 </script>
 
 <template>
@@ -30,7 +31,7 @@ li { padding: 14px 0; border-bottom: 2px solid rgba($ink, 0.12); }
 .name { min-width: 0; font-weight: 700; @include long-words; }
 .what strong { display: block; color: $blue; }
 
-.fields { display: flex; gap: 14px; }
+.fields { display: flex; align-items: flex-end; gap: 14px; }
 .fields :deep(.field) { flex: 1 1 0; min-width: 0; max-width: 190px; margin: 0; font-size: 15px; }
 .cost { font-weight: 800; white-space: nowrap; }
 </style>

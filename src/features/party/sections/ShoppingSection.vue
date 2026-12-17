@@ -113,7 +113,7 @@ const to = (section: string) => ({ name: `party-${section}`, params: { id: party
     <AutoField class="hours" label="Durée de la fête" type="number" suffix="heures" :max="72" :step="0.5" :value="party.shopping?.hours ?? HOURS" @save="save({ 'shopping/hours': $event || null })" />
     <ul v-if="list.drinks.length">
       <ShoppingLine v-for="line in list.drinks" :key="line.id" :line="line" removable @price="set(line.id, 'price', $event)" @remove="remove(line.id)">
-        <AutoField label="Verres/pers." type="number" :max="100" :step="0.1" :value="glasses[line.id]" @save="set(line.id, 'glasses', $event)" />
+        <AutoField label="Verres par personne" type="number" :max="100" :step="0.1" :value="glasses[line.id]" @save="set(line.id, 'glasses', $event)" />
       </ShoppingLine>
     </ul>
     <form @submit.prevent="addDrink">
@@ -137,7 +137,7 @@ const to = (section: string) => ({ name: `party-${section}`, params: { id: party
     <p>Gobelets, glaçons, charbon, sacs poubelle…</p>
     <ul v-if="list.others.length">
       <ShoppingLine v-for="line in list.others" :key="line.id" :line="line" removable @price="set(line.id, 'price', $event)" @remove="remove(line.id)">
-        <AutoField :label="others[line.id]!.per === 'guest' ? 'Par pers.' : 'Quantité'" type="number" :max="100000" :step="0.1" :value="others[line.id]!.qty" @save="set(line.id, 'qty', $event || null)" />
+        <AutoField :label="others[line.id]!.per === 'guest' ? 'Par personne' : 'Quantité'" type="number" :max="100000" :step="0.1" :value="others[line.id]!.qty" @save="set(line.id, 'qty', $event || null)" />
       </ShoppingLine>
     </ul>
     <form @submit.prevent="addOther">

@@ -1,12 +1,12 @@
 /**
  * Les règles du PMU. Aucune dépendance à Vue ni à Firebase.
  *
- * Chacun mise des pénalités sur un cheval, puis l'aide pendant les épreuves. La place du cheval décide
- * qui en donne et qui en prend. Une course = quatre épreuves, et une étape de jeu entre chacune.
+ * Chacun mise des pénalités sur un cheval, puis l'aide pendant les sprints. La place du cheval décide
+ * qui en donne et qui en prend. Une course = trois sprints, et une étape de jeu entre chacun.
  */
 import type { GameRules, Moves, Player, Unit } from '../common';
 import {
-  type Course, gainOf, gapAt, HEDGE_MS, homeMs, type Knot, MAX_GAP, SETTLE_MS, SPRINT_MS, type Trial,
+  BACK_MS, type Course, gapAt, homeMs, type Knot, MAX_GAP, READY_MS, SETTLE_MS, SPRINT_MS,
 } from './track';
 
 export interface Settings {
@@ -46,7 +46,7 @@ export interface Game {
   total: Tally;
   worst: Tally; // plus grosse pénalité en une course
   given: Tally;
-  skill: Tally; // points gagnés aux épreuves
+  skill: Tally; // points gagnés aux sprints
 }
 
 export const MIN_PLAYERS = 2;
@@ -58,29 +58,29 @@ export const PAYOUT = [2, 1, 0, -1, -2];
 /** Plafond par joueur et par course, cadeaux compris. */
 export const capOf = ({ max }: Settings) => max * 3;
 
-const TRIALS: Trial['kind'][] = ['sprint', 'hedge', 'sprint', 'hedge'];
+const SPRINTS = 3;
 const COUNTDOWN_MS = 4500;
-const CRUISE_MS = 6000; // galop entre la fin des effets d'une épreuve et la suivante
+const CRUISE_MS = 5500; // galop entre la fin des effets d'un sprint et l'annonce du suivant
 const HOME_MS = 6500;
-const NOTICE_MS = 700; // le temps que tout le monde reçoive la suite avant qu'elle se voie
+const RESULT_MS = 2100; // le temps de lire la moyenne de son écurie avant de revenir sur la piste
 const SCORES_MS = 350; // en plus de la marge de `useHost`, pour les scores en retard
 const PARTY_MS = 2800;
 
-// Réglés en simulant 3 000 courses par niveau : un joueur moyen gagne 30 % du temps, un parfait 52 %, un absent 1 %.
-const KEEP = 0.55; // part de l'avance conservée à chaque épreuve : rien n'est joué avant la fin
-const JOSTLE = 65; // hasard entre deux épreuves
+// Réglés en simulant 3 000 courses par niveau : taper à fond fait gagner 55 % du temps, suivre le peloton 20 %, traîner 5 %.
+const GAIN = 2; // distance gagnée par point au-dessus du peloton
+const KEEP = 0.6; // part de l'avance conservée jusqu'au sprint suivant : rien n'est joué avant la fin
+const JOSTLE = 65; // hasard entre deux sprints
 
 const zeros = (players: Player[]): Tally => Object.fromEntries(players.map(player => [player.id, 0]));
 const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const between = (low: number, high: number, random: () => number) => low + random() * (high - low);
 
-export const trialEnd = ({ kind, at }: Trial) => at + (kind === 'sprint' ? SPRINT_MS : HEDGE_MS);
 export const ridersOf = (bets: Record<string, Bet>, horse: number) => Object.keys(bets).filter(id => bets[id]!.horse === horse);
 
 export function deal(settings: Settings, players: Player[]): Game {
   return {
     step: 1, phase: 'bet', settings, players, round: 1, done: 0, bets: {},
-    startsAt: 0, course: { gaps: [], trials: [] }, order: [], gifts: [], drinks: {},
+    startsAt: 0, course: { gaps: [], sprints: [] }, order: [], gifts: [], drinks: {},
     total: zeros(players), worst: zeros(players), given: zeros(players), skill: zeros(players),
   };
 }
@@ -124,12 +124,12 @@ export function parseBet(move: string | undefined, { max }: Settings): Bet | und
 
 function start(game: Game, now: number, random: () => number): Game {
   const flat: Knot[][] = Array.from({ length: HORSES }, () => [[0, 0]]);
-  return ride({ ...game, phase: 'race', done: 0, startsAt: now + COUNTDOWN_MS, course: { gaps: flat, trials: [] } }, 0, flat.map(() => 0), random);
+  return ride({ ...game, phase: 'race', done: 0, startsAt: now + COUNTDOWN_MS, course: { gaps: flat, sprints: [] } }, 0, flat.map(() => 0), random);
 }
 
 /** Note chaque cheval sur la moyenne de ses parieurs, puis lance la suite de la course. */
 function judge(game: Game, moves: Moves, now: number, random: () => number): Game {
-  const trial = game.course.trials.at(-1)!;
+  const sprint = game.course.sprints.at(-1)!;
   const scores = Object.fromEntries(Object.keys(game.bets).flatMap(id => {
     const score = Number(moves[id]);
     return moves[id] !== undefined && score >= 0 && score <= 100 ? [[id, Math.round(score)]] : [];
@@ -137,57 +137,47 @@ function judge(game: Game, moves: Moves, now: number, random: () => number): Gam
   const horses = Array.from({ length: HORSES }, (_, horse) => {
     const riders = ridersOf(game.bets, horse);
     // Personne n'a pu jouer, par exemple après une coupure de l'hôte : le sort décide pour tout le monde.
-    if (!riders.length || !Object.keys(scores).length) return stray(trial.kind, random);
+    if (!riders.length || !Object.keys(scores).length) return Math.round(between(40, 85, random));
     // Un téléphone en veille ne pénalise pas son écurie, sauf si personne n'a joué.
     const present = riders.filter(id => scores[id] !== undefined);
     return present.length ? Math.round(average(present.map(id => scores[id]!))) : 0;
   });
 
-  const appliedAt = Math.round(Math.max(now - game.startsAt + NOTICE_MS, trialEnd(trial)));
-  const reached = game.course.gaps.map((knots, horse) => gapAt(knots, appliedAt) * KEEP + gainOf(trial.kind, horses[horse]!));
-  const middle = average(reached);
-  const trials = [...game.course.trials.slice(0, -1), { ...trial, scores, horses, appliedAt }];
+  const appliedAt = Math.round(Math.max(now - game.startsAt, sprint.at + SPRINT_MS) + RESULT_MS + BACK_MS);
+  // L'effet est celui du sprint et rien d'autre : qui a fait mieux que le peloton avance, qui a fait moins bien recule.
+  const usual = average(horses);
+  const goals = game.course.gaps.map((knots, horse) => gapAt(knots, appliedAt) + (horses[horse]! - usual) * GAIN);
+  const sprints = [...game.course.sprints.slice(0, -1), { ...sprint, scores, horses, appliedAt }];
   const skill = { ...game.skill };
   for (const [id, score] of Object.entries(scores)) skill[id]! += score;
-  return ride({ ...game, skill, course: { ...game.course, trials } }, appliedAt, reached.map(gap => gap - middle), random);
-}
-
-/** Réussite d'un cheval sans parieur : celle d'un joueur moyen. */
-function stray(kind: Trial['kind'], random: () => number) {
-  if (kind === 'sprint') return Math.round(between(40, 85, random));
-  const luck = random();
-  return luck < 0.28 ? 100 : luck < 0.72 ? 50 : 0;
+  return ride({ ...game, skill, course: { ...game.course, sprints } }, appliedAt, goals, random);
 }
 
 const clamp = (gap: number) => Math.max(-MAX_GAP, Math.min(MAX_GAP, gap));
 
-/** Trace le tronçon suivant : les écarts se creusent, puis les chevaux se chamaillent jusqu'à la prochaine épreuve. */
+/** Trace le tronçon suivant : les écarts du sprint se creusent, puis les chevaux se chamaillent jusqu'au prochain. */
 function ride(game: Game, from: number, goals: number[], random: () => number): Game {
-  const kind = TRIALS[game.course.trials.length];
+  const last = game.course.sprints.length === SPRINTS;
   const settled = from + SETTLE_MS;
-  const at = settled + (kind ? CRUISE_MS : HOME_MS);
-  // Les écarts ne bougent plus à la fin du tronçon, pour que le suivant s'enchaîne sans à-coup.
-  const still = kind === 'sprint' ? at + SPRINT_MS : kind ? at - 1200 : at;
+  // Les écarts ne bougent plus à la fin du tronçon : rien ne se passe pendant que le sprint cache la piste.
+  const still = settled + (last ? HOME_MS : CRUISE_MS);
 
   let gaps = game.course.gaps.map((knots, horse): Knot[] => {
-    const first = clamp(goals[horse]!);
-    const middle = clamp(first + between(-JOSTLE, JOSTLE, random));
-    const last = clamp(middle + between(-JOSTLE, JOSTLE, random));
-    return [
-      ...knots.slice(-2), [from, gapAt(knots, from)],
-      [settled, first], [(settled + still) / 2, middle], [still, last],
-    ];
+    const reached = clamp(goals[horse]!);
+    const middle = clamp(reached * KEEP + between(-JOSTLE, JOSTLE, random));
+    const final = clamp(middle + between(-JOSTLE, JOSTLE, random));
+    return [...knots.slice(-2), [from, gapAt(knots, from)], [settled, reached], [(settled + still) / 2, middle], [still, final]];
   });
-  if (!kind) gaps = untie(gaps);
+  if (last) gaps = untie(gaps);
   gaps = gaps.map(knots => knots.map(([time, gap]) => [Math.round(time), Math.round(gap)]));
 
   const course: Course = { ...game.course, gaps };
-  if (kind) {
-    const trial = { kind, at: Math.round(at) };
-    course.trials = [...course.trials, trial];
-    return { ...game, step: game.step + 1, course, endsAt: game.startsAt + trialEnd(trial) + SCORES_MS };
+  if (!last) {
+    const at = Math.round(still + READY_MS);
+    course.sprints = [...course.sprints, { at }];
+    return { ...game, step: game.step + 1, course, endsAt: game.startsAt + at + SPRINT_MS + SCORES_MS };
   }
-  course.finishAt = Math.round(at);
+  course.finishAt = Math.round(still);
   return { ...game, step: game.step + 1, course, endsAt: game.startsAt + course.finishAt + homeMs(course) + PARTY_MS };
 }
 

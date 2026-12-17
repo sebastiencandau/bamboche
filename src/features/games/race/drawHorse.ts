@@ -10,8 +10,6 @@ const BREECHES = '#fffdf8';
 export interface Pose {
   stride: number; // avancée du galop, en radians : liée à la distance, pour que les pattes collent à la vitesse
   scale?: number;
-  air?: number; // hauteur du saut
-  pitch?: number; // bascule du corps
   standing?: boolean;
 }
 
@@ -44,7 +42,7 @@ function leg(ctx: Ctx, [x, y]: [number, number], swing: number, bend: number, hi
   line(ctx, `M${foot.join(' ')}l${Math.cos(shin) * 2.5 + Math.sin(shin) * 2} ${Math.cos(shin) * 2 - Math.sin(shin) * 2.5}`, DARK, width * 0.62);
 }
 
-export function drawHorse(ctx: Ctx, horse: Horse, number: number, { stride, scale = 1, air = 0, pitch = 0, standing = false }: Pose) {
+export function drawHorse(ctx: Ctx, horse: Horse, number: number, { stride, scale = 1, standing = false }: Pose) {
   const go = standing ? 0 : 1;
   // Chaque partie suit le même galop avec un peu de retard : c'est ce qui donne du poids.
   const wave = (delay: number) => Math.sin(stride + delay) * go;
@@ -52,14 +50,13 @@ export function drawHorse(ctx: Ctx, horse: Horse, number: number, { stride, scal
   ctx.save();
   ctx.scale(scale, scale);
   ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.translate(0, wave(0) * 1.8 - air - 40);
-  ctx.rotate(wave(0.9) * 0.06 + pitch);
+  ctx.translate(0, wave(0) * 1.8 - 40);
+  ctx.rotate(wave(0.9) * 0.06);
   ctx.translate(0, 40);
 
   const limb = (at: [number, number], delay: number, hind: boolean, color: string) => {
-    const flying = air > 6;
-    const swing = flying ? (hind ? -0.75 : 1.05) : wave(delay) * (hind ? 0.82 : 0.9) + (hind ? -0.02 : 0.06);
-    const bend = flying ? (hind ? 0.55 : 1.5) : (0.12 + 0.95 * Math.max(0, Math.cos(stride + delay))) * go;
+    const swing = wave(delay) * (hind ? 0.82 : 0.9) + (hind ? -0.02 : 0.06);
+    const bend = (0.12 + 0.95 * Math.max(0, Math.cos(stride + delay))) * go;
     leg(ctx, at, swing, bend, hind, color);
   };
   limb([-27, -41], 0.5, true, horse.shade);

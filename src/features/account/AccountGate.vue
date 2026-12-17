@@ -8,5 +8,9 @@ import VerifyEmail from './VerifyEmail.vue';
 <template>
   <slot v-if="account?.verified" :account="account" />
   <VerifyEmail v-else-if="account" :email="account.email" />
-  <AuthForm v-else-if="account === null" />
+  <template v-else-if="account === null">
+    <h1>Connecte-toi</h1>
+    <p class="lead">Seul l'organisateur a besoin d'un compte. Tu es invité ? Ouvre le lien qu'on t'a envoyé.</p>
+    <AuthForm />
+  </template>
 </template>

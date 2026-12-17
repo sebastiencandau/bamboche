@@ -5,7 +5,7 @@ import { accountError, resetPassword, signIn, signUp } from './account';
 
 const MIN_PASSWORD = 8;
 
-const creating = ref(false);
+const creating = defineModel<boolean>('creating', { default: false });
 const email = ref('');
 const password = ref('');
 const info = ref('');
@@ -40,42 +40,34 @@ async function reset() {
 </script>
 
 <template>
-  <section>
-    <h1>La fête, sans la prise de tête</h1>
-    <p class="lead">
-      Le lieu, les invités, le budget, le repas : tout au même endroit, et les invités votent pour trancher.
-      Seul l'organisateur a besoin d'un compte. Tu es invité ? Ouvre le lien qu'on t'a envoyé.
+  <form class="card" @submit.prevent="submit">
+    <h2>{{ creating ? 'Inscription' : 'Connexion' }}</h2>
+    <label class="field">
+      E-mail
+      <input v-model="email" type="email" autocomplete="email" required />
+    </label>
+    <label class="field">
+      Mot de passe{{ creating ? ` (${MIN_PASSWORD} caractères minimum)` : '' }}
+      <input
+        v-model="password"
+        type="password"
+        :autocomplete="creating ? 'new-password' : 'current-password'"
+        :minlength="creating ? MIN_PASSWORD : undefined"
+        required
+      />
+    </label>
+    <div class="submit">
+      <button class="btn" :disabled="busy">{{ label }}</button>
+      <button v-if="!creating" type="button" class="btn-link" :disabled="busy" @click="reset">Mot de passe oublié ?</button>
+    </div>
+    <p v-if="message" class="error" role="alert">{{ message }}</p>
+    <p v-if="info" class="info" role="status">{{ info }}</p>
+
+    <p class="switch">
+      {{ creating ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}
+      <button type="button" class="btn-link" @click="toggle">{{ creating ? 'Connecte-toi' : 'Inscris-toi' }}</button>
     </p>
-
-    <form class="card" @submit.prevent="submit">
-      <h2>{{ creating ? 'Inscription' : 'Connexion' }}</h2>
-      <label class="field">
-        E-mail
-        <input v-model="email" type="email" autocomplete="email" required />
-      </label>
-      <label class="field">
-        Mot de passe{{ creating ? ` (${MIN_PASSWORD} caractères minimum)` : '' }}
-        <input
-          v-model="password"
-          type="password"
-          :autocomplete="creating ? 'new-password' : 'current-password'"
-          :minlength="creating ? MIN_PASSWORD : undefined"
-          required
-        />
-      </label>
-      <div class="submit">
-        <button class="btn" :disabled="busy">{{ label }}</button>
-        <button v-if="!creating" type="button" class="btn-link" :disabled="busy" @click="reset">Mot de passe oublié ?</button>
-      </div>
-      <p v-if="message" class="error" role="alert">{{ message }}</p>
-      <p v-if="info" class="info" role="status">{{ info }}</p>
-
-      <p class="switch">
-        {{ creating ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}
-        <button type="button" class="btn-link" @click="toggle">{{ creating ? 'Connecte-toi' : 'Inscris-toi' }}</button>
-      </p>
-    </form>
-  </section>
+  </form>
 </template>
 
 <style scoped lang="scss">

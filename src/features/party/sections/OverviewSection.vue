@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BuntingBar from '@/shared/BuntingBar.vue';
+import PartyTiles from '../components/PartyTiles.vue';
 import { useParty } from '../context';
 import { nextSteps, type PollStates, type Section, tilesOf } from '../steps';
 
@@ -30,15 +31,7 @@ const to = (section: Section) => ({ name: `party-${section}`, params: { id: part
   </RouterLink>
   <p v-else class="next ready"><span class="label">Tout est prêt</span> Il ne reste plus qu'à faire la fête.</p>
 
-  <ul class="tiles">
-    <li v-for="tile in tiles" :key="tile.section">
-      <RouterLink :to="to(tile.section)" class="tile" :class="[tile.state, tile.section]">
-        <span class="title">{{ tile.title }}</span>
-        <span class="summary">{{ tile.summary }}</span>
-        <span v-if="tile.detail" class="detail">{{ tile.detail }}</span>
-      </RouterLink>
-    </li>
-  </ul>
+  <PartyTiles :tiles="tiles" :to="to" />
 
   <details v-if="steps.length > 1" class="later">
     <summary>Et après ({{ steps.length - 1 }})</summary>
@@ -66,51 +59,6 @@ const to = (section: Section) => ({ name: `party-${section}`, params: { id: part
 
   .label { display: block; color: $sun; font: 400 18px/1.3 $font-display; }
   &.ready { background: $blue; }
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @media (max-width: 700px) { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 350px) { grid-template-columns: 1fr; }
-}
-
-// Vide : pointillés. Commencée : papier. Terminée : en couleur. La fête s'allume case par case.
-.tile {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 148px;
-  padding: 16px 18px;
-  border: 3px solid transparent;
-  border-radius: $radius;
-  background: $paper;
-  text-decoration: none;
-  transition: transform 0.18s;
-  @include long-words;
-  @include hover { transform: rotate(-1deg) scale(1.02); }
-
-  &.empty { border: 3px dashed rgba($ink, 0.45); background: none; }
-
-  &.done { background: $blue; color: $paper; }
-  &.done.place, &.done.budget { background: $tomato; }
-  &.done.guests { background: $ink; }
-}
-
-.title { margin-bottom: auto; padding-bottom: 14px; font: 400 23px/1.1 $font-display; }
-.summary { font-size: 18px; font-weight: 700; line-height: 1.25; hyphens: manual; }
-.detail {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 15px;
-  line-height: 1.35;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
 .later {

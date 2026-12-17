@@ -19,6 +19,7 @@ src/
   shared/     composants réutilisables entre modules
   styles/     tokens, base, boutons et formulaires
   features/   un dossier par module, avec ses propres routes
+    home/     accueil des visiteurs
     account/  compte organisateur (e-mail et mot de passe)
     party/    budget.ts, shopping.ts et steps.ts (calculs purs), party.service.ts, une rubrique par case
     games/    catalog.ts (liste des jeux), useHost.ts et game.service.ts (synchro), un dossier par jeu

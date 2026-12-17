@@ -90,6 +90,7 @@ _Mis à jour le 17 décembre 2026._
 | Les jeux se jouent sans télé | Tout s'affiche sur chaque téléphone. Ouvrir le lien sans prénom sert à regarder. |
 | Table supprimée quand l'hôte quitte les scores, pas dès la fin de la partie | Il doit pouvoir rejouer, et un téléphone en veille recevoir les scores. Si l'onglet a été fermé, la page Jeux nettoie à la visite suivante. |
 | Nom du site et retour (`BackLink`) sur toutes les pages, sauf pendant une partie | Un appui à côté ferait sortir, et si c'est l'hôte, toute la table se fige. Le retour mène au menu du dessus, pas à la page précédente : un lien partagé s'ouvre sans historique. |
+| L'accueil montre la vraie app (`exampleTiles`, vrai calcul des duels, vraie scène du PMU), pas des captures | Il reste juste quand l'app change. Réservé aux visiteurs : connecté, `/` mène aux fêtes. |
 | URL avec `#` | GitHub Pages ne redirige pas les URL profondes. |
 | E-mail vérifié pour créer une fête ou un vote | Évite les comptes irrécupérables et les adresses des autres. |
 

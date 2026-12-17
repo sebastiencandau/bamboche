@@ -7,7 +7,7 @@ Structure du code, données Firebase et commandes : @README.md
 _Mis à jour le 17 décembre 2026._
 
 - **En ligne :** https://sebastiencandau.github.io/bambol/
-- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, budget, extras), jeux à plusieurs (la Pyramide, le Purple, le PMU).
+- **Fait :** comptes organisateurs, votes Condorcet par lien unique, module Fête (date, lieu, invités, repas, courses, budget, extras), jeux à plusieurs (la Pyramide, le Purple, le PMU).
 - **Validé** par Seb sur un cas réel : la fête et son budget. Le PMU essayé à deux téléphones. Les jeux restent à essayer à une vraie tablée.
 
 ## Le produit
@@ -43,7 +43,7 @@ _Mis à jour le 17 décembre 2026._
 
 **Organisation**
 - Un module = un dossier dans `features/`, avec ses routes. Ce qui sert à plusieurs modules va dans `shared/`.
-- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `pyramid.ts`, `purple.ts`, `race.ts`, `track.ts`. Un composant affiche, il ne calcule pas.
+- **Calculs dans des fichiers `.ts` purs et testés**, sans Vue ni Firebase : `condorcet.ts`, `budget.ts`, `steps.ts`, `shopping.ts`, `pyramid.ts`, `purple.ts`, `race.ts`, `track.ts`. Un composant affiche, il ne calcule pas.
 - **Firebase uniquement dans** `*.service.ts`, `account.ts` et `core/`. Jamais d'import `firebase/*` dans un composant.
 - Dans une fête, les rubriques utilisent `useParty()` (`context.ts`) : elles lisent `party` et `budget`, et écrivent avec `save({ 'guests/abc/paid': true })`.
 - **Jeux :** les règles sont des fonctions pures (`GameRules` dans `common.ts`) qui tournent sur le téléphone de l'hôte (`useHost.ts`). Les joueurs envoient des coups et n'affichent que `viewOf`, sans calculer. Un écran = un fichier dans `phases/`.
@@ -75,6 +75,9 @@ _Mis à jour le 17 décembre 2026._
 | Condorcet, puis Schulze en cas de cycle | Le choix qui bat tous les autres gagne toujours. Les égalités restent affichées comme telles. |
 | Résultat montré en escalier (duel avec le suivant), jamais en nombre de duels gagnés | Le premier peut gagner moins de duels que le deuxième tout en le battant : un compteur fait croire à une erreur. |
 | Fête lisible par son organisateur seul | Surprises, montants et régimes alimentaires sont privés. |
+| Les courses du repas remplacent son estimation, seulement quand toute la recette a un prix | Les additionner compterait le repas deux fois. Une recette à moitié chiffrée ferait croire qu'il est moins cher. |
+| Prix au kilo, au litre ou à l'unité | Le total suit quand des invités s'ajoutent. |
+| Boissons : un verre d'alcool et un de soft par heure et par personne, partagés entre les boissons | Repère le plus cité par les calculateurs de fête. Corrigeable boisson par boisson et invité par invité. |
 | L'hôte arbitre les jeux, pas un serveur | Firebase est déjà en temps réel. Un hôte bricoleur pourrait voir les cartes : accepté entre amis. |
 | Pyramide : chrono pour viser, jamais pour répondre | Le débat « menteur ou pas » est le cœur du jeu. |
 | Pyramide : la cible relance après un verdict, l'hôte retourne les cartes | Un seul joueur fait avancer tout le monde. L'hôte peut toujours passer un absent. |
@@ -138,8 +141,8 @@ Les parcours complets ont été testés avec un Firebase simulé (Playwright, et
 ## Pistes pour la suite
 
 Rien n'est décidé. Dans l'ordre conseillé :
-1. **Lien d'invitation :** chacun répond et indique son régime lui-même.
-2. **Qui ramène quoi**, et calcul des quantités.
+1. **Qui ramène quoi**, sur les lignes des courses, avec un récap à coller dans un groupe.
+2. **Bilan après la fête :** ce qu'il restait, pour ajuster les quantités de la suivante.
 3. **Rétroplanning** selon la date, et liste des oublis classiques.
 4. **Démarchage :** demandes de devis prêtes à envoyer, comparaison au prix par personne.
 5. **Documents :** devis signés, factures.
@@ -147,6 +150,8 @@ Rien n'est décidé. Dans l'ordre conseillé :
 7. **Jeux :** nouvelles épreuves du PMU (dopage : boire pour un boost, coup bas : ralentir un autre), rattacher une table à une fête, points et défis. Pour la Pyramide, un plafond de pénalités par carte si un joueur se fait acharner dessus.
 
 Côté style : révélation du podium, affiche du résultat à partager, thème par fête.
+
+Écarté pour l'instant par Seb : le **lien d'invitation** où chacun s'enregistre, trop agressif entre amis. L'organisateur note lui-même les réponses.
 
 **Serveur :** Firebase suffit jusqu'au point 4. Pour les documents, les paiements et les relances automatiques, envisager Symfony et PostgreSQL en gardant le front Vue.
 

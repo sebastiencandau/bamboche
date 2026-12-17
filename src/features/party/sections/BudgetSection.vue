@@ -29,6 +29,7 @@ const rows = computed(() => {
     line('Total des rentrées', s => s.income, 'total'),
     line('Lieu', s => s.place),
     line('Repas', s => s.food),
+    ...(scenarios.value.some(s => s.shopping) ? [line('Boissons et reste', s => s.shopping)] : []),
     line('Extras', s => s.extras),
     line('Total des dépenses', s => s.spent, 'total'),
     line(budget.value.foodChosen ? 'Reste' : 'Reste pour le repas', s => s.left, 'result'),

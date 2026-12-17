@@ -20,6 +20,9 @@ function submit() {
   if (form.price !== '') option.price = form.price;
   if (form.link.trim()) option.link = form.link.trim();
   if (form.note.trim()) option.note = form.note.trim();
+  // La recette s'édite ailleurs : sans ça, enregistrer le formulaire l'effacerait.
+  if (props.option?.serves) option.serves = props.option.serves;
+  if (props.option?.ingredients) option.ingredients = props.option.ingredients;
   emit('submit', option);
 }
 </script>

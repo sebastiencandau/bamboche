@@ -13,8 +13,8 @@ const states = computed<PollStates>(() => {
 const tiles = computed(() => tilesOf(party.value, budget.value, states.value));
 const steps = computed(() => nextSteps(party.value, budget.value, states.value));
 
-// Les extras sont facultatifs : ils ne comptent pas dans l'avancement.
-const required = computed(() => tiles.value.filter(tile => tile.section !== 'extras'));
+// Extras et courses sont facultatifs : ils ne comptent pas dans l'avancement.
+const required = computed(() => tiles.value.filter(tile => tile.section !== 'extras' && tile.section !== 'shopping'));
 const done = computed(() => required.value.filter(tile => tile.state === 'done').length);
 
 const to = (section: Section) => ({ name: `party-${section}`, params: { id: party.value.id } });

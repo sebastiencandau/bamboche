@@ -13,6 +13,10 @@ const open = ref(false);
 const STATUSES: Record<Status, string> = { yes: 'Oui', maybe: 'Peut-être', no: 'Non' };
 const PAYS: Record<Pay, string> = { share: 'La part normale', fixed: 'Un montant fixe', free: 'Rien, c\'est offert' };
 
+// Ajustent les quantités des courses. « Normal » n'est pas enregistré.
+const APPETITES = { small: 'Petit appétit', '': 'Normal', big: 'Gros mangeur' };
+const THIRSTS = { none: 'Pas d\'alcool', small: 'Boit peu', '': 'Normal', big: 'Gros buveur' };
+
 const due = computed(() => dueBy(party.value, props.guest));
 const payLabel = computed(() => {
   if (props.guest.pay === 'free') return 'offert';
@@ -64,6 +68,20 @@ function remove() {
         :value="guest.amount" @save="set('amount', $event)"
       />
       <AutoField label="Régime ou allergie" placeholder="Végé, sans gluten…" :maxlength="200" :value="guest.diet" @save="set('diet', $event)" />
+      <div class="pair">
+        <label class="field">
+          Mange
+          <select :value="guest.eats ?? ''" @change="set('eats', ($event.target as HTMLSelectElement).value || null)">
+            <option v-for="(label, key) in APPETITES" :key="key" :value="key">{{ label }}</option>
+          </select>
+        </label>
+        <label class="field">
+          Boit
+          <select :value="guest.drinks ?? ''" @change="set('drinks', ($event.target as HTMLSelectElement).value || null)">
+            <option v-for="(label, key) in THIRSTS" :key="key" :value="key">{{ label }}</option>
+          </select>
+        </label>
+      </div>
       <label v-if="guest.pay !== 'free'" class="check">
         <input type="checkbox" :checked="guest.paid" @change="set('paid', ($event.target as HTMLInputElement).checked || null)" />
         A payé
@@ -124,5 +142,6 @@ fieldset label {
 .no label.on { background: $tomato-dark; }
 
 .more { padding: 10px 16px 16px; border-top: 2px solid rgba($ink, 0.12); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; @include phone { grid-template-columns: 1fr; } }
 .more .error { margin: -10px 0 16px; }
 </style>

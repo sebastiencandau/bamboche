@@ -37,7 +37,7 @@ it('suit la fête étape par étape', () => {
   party.options.r.stage = 'confirmed';
   party.chosen.food = 'r';
   expect(nextSteps(party, computeBudget(party), none)).toEqual([]);
-  expect(states(party)).toEqual(['done', 'done', 'done', 'done', 'done', 'empty']);
+  expect(states(party)).toEqual(['done', 'done', 'done', 'done', 'empty', 'done', 'empty']); // courses et extras sont facultatifs
 });
 
 it('affiche le compte à rebours', () => {

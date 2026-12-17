@@ -13,6 +13,15 @@ export function moneyRange(amounts: number[]) {
   return low === high ? low : `${low} à ${high}`;
 }
 
+const decimal = new Intl.NumberFormat('fr', { maximumFractionDigits: 2 });
+
+/** « 6,3 kg », « 90 g », « 15 bouteilles 75 cl », ou juste « 4 » pour des pièces. */
+export function quantity(amount: number, unit: string) {
+  if (unit === 'kg' || unit === 'L') return amount < 1 ? `${decimal.format(amount * (unit === 'kg' ? 1000 : 100))} ${unit === 'kg' ? 'g' : 'cl'}` : `${decimal.format(amount)} ${unit}`;
+  if (unit === 'pièce') return decimal.format(amount);
+  return `${decimal.format(amount)} ${amount > 1 ? unit.replace(/^\S+/, '$&s') : unit}`.replace(/ (cl|L)$/, '\u00a0$1');
+}
+
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count > 1 ? many : one}`;
 
 export const longDate = (date: string) =>

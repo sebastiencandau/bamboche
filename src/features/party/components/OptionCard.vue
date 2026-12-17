@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { type Fit, foodFits } from '../budget';
+import { type Fit, foodCost, foodFits } from '../budget';
 import { useParty } from '../context';
-import { money } from '../format';
+import { money, moneyRange } from '../format';
 import type { Option, WithId } from '../party';
+import { recipePriced } from '../shopping';
 import OptionForm from './OptionForm.vue';
+import RecipeEditor from './RecipeEditor.vue';
 
 const props = defineProps<{
   option: WithId<Option>;
@@ -23,8 +25,11 @@ const FITS: Record<Fit, string> = {
 const { budget } = useParty();
 const editing = ref(false);
 
-const price = computed(() =>
-  props.option.price === undefined ? 'Prix à trouver' : `${money(props.option.price)} ${props.option.per === 'guest' ? 'par personne' : 'au total'}`);
+const price = computed(() => {
+  const { scenarios } = budget.value;
+  if (recipePriced(props.option) && scenarios.length) return `${moneyRange(scenarios.map(s => foodCost(props.option, s.crowd)))} de courses`;
+  return props.option.price === undefined ? 'Prix à trouver' : `${money(props.option.price)} ${props.option.per === 'guest' ? 'par personne' : 'au total'}`;
+});
 const fit = computed(() => (props.option.category === 'food' ? foodFits(props.option, budget.value) : undefined));
 // Un lien saisi à la main n'est cliquable que s'il mène vers le web.
 const link = computed(() => (/^https?:\/\//i.test(props.option.link ?? '') ? props.option.link : undefined));
@@ -43,6 +48,7 @@ async function submit(option: Option) {
       <p class="facts">{{ price }}, {{ STAGES[option.stage].toLowerCase() }}</p>
       <p v-if="fit" class="fit" :class="fit">{{ FITS[fit] }}</p>
       <p v-if="option.note" class="note">{{ option.note }}</p>
+      <RecipeEditor v-if="option.category === 'food'" :option="option" />
       <p v-if="link"><a :href="link" target="_blank" rel="noopener noreferrer">Voir le site</a></p>
       <div class="buttons">
         <button v-if="option.category !== 'extra'" :class="chosen ? 'btn-link' : 'btn'" @click="$emit('choose', !chosen)">

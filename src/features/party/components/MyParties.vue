@@ -5,7 +5,7 @@ import TicketList from '@/shared/TicketList.vue';
 import { useAction } from '@/shared/useAction';
 import { countdown, longDate } from '../format';
 import { daysUntil, type Party } from '../party';
-import { createParty, watchMyParties } from '../party.service';
+import { createParty, deleteParty, watchMyParties } from '../party.service';
 
 const props = defineProps<{ owner: string }>();
 
@@ -52,7 +52,7 @@ const create = () => run(async () => {
       <button class="btn" :disabled="busy || !name.trim()">C'est parti</button>
       <p v-if="message" class="error" role="alert">{{ message }}</p>
     </form>
-    <TicketList :tickets="tickets(parties)" />
+    <TicketList :tickets="tickets(parties)" :remove="deleteParty" warning="Ses invités et son budget seront effacés. Ses votes resteront dans « Mes votes »." />
   </template>
 </template>
 

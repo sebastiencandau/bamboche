@@ -100,6 +100,7 @@ _Mis à jour le 17 décembre 2026._
 - Une écriture refusée ne dit pas pourquoi : retrouver la raison avant d'afficher un message (voir `explainRefusal`).
 - Firebase efface les listes vides et les `null` : l'état d'une partie est stocké en JSON dans une chaîne.
 - Rien de secret dans `viewOf` (mains, cartes cachées, mensonges) : tout le monde peut lire `games/$id`. Un test le vérifie.
+- Changer la forme de l'état d'un jeu fait planter les parties déjà commencées à l'ouverture. Elles se suppriment depuis la liste : ne jamais y lire l'état en détail.
 - `onValue` peut répondre immédiatement depuis son cache : mettre `{ immediate: true }` sur les `watch` qui en dépendent.
 
 **Interface**

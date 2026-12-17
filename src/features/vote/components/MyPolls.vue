@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onScopeDispose, ref, shallowRef } from 'vue';
 import TicketList from '@/shared/TicketList.vue';
-import { type Poll, watchMyPolls } from '../poll.service';
+import { deletePoll, type Poll, watchMyPolls } from '../poll.service';
 
 const props = defineProps<{ owner: string }>();
 
@@ -36,6 +36,6 @@ const tickets = (list: Poll[]) => list.map(poll => ({
     <p v-if="!polls.length" class="lead">Rien de prévu pour l'instant. Crée ton premier vote et partage son lien.</p>
     <RouterLink :to="{ name: 'new-poll' }" class="btn">Nouveau vote</RouterLink>
 
-    <TicketList :tickets="tickets(polls)" />
+    <TicketList :tickets="tickets(polls)" :remove="deletePoll" warning="Ses bulletins seront effacés et le lien ne marchera plus." />
   </template>
 </template>
